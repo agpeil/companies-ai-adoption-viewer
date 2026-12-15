@@ -1,6 +1,8 @@
 # Resumo — `ai_company_adoption.csv` (para compartilhar com o grupo)
 
 > Dataset candidato ao Trabalho 2 · Programação para Data Science
+>
+> **Fonte:** [Global AI Adoption & Workforce Impact Dataset (Kaggle)](https://www.kaggle.com/datasets/mohankrishnathalla/global-ai-adoption-and-workforce-impact-dataset/data) — Mohan Krishna Thalla · licença CC0: Public Domain.
 
 ## O que é
 
@@ -82,3 +84,90 @@ Pesquisa sobre **adoção de IA em empresas**: 10.000 empresas acompanhadas ao l
 
 - Cada empresa aparece ~15 vezes (painel) → se criarmos features agregadas por empresa/indústria, é preciso **evitar leakage** (usar só informação do passado, não do próprio registro que está sendo previsto).
 - Dados sintéticos/compilados — sem problema para o trabalho, mas vale citar na descrição do dataset.
+
+## Análise exploratória inicial (EDA)
+
+Resultados obtidos com pandas/numpy/sklearn sobre os 150.000 registros.
+
+### 1. Os dois alvos são a mesma variável
+
+`ai_adoption_stage` é exatamente o `ai_adoption_rate` discretizado em faixas:
+
+| `ai_adoption_stage` | Faixa de `ai_adoption_rate` | Média |
+|---|---|---|
+| `none` | 0 – 9.99 | 5.14 |
+| `pilot` | 10 – 34.99 | 25.42 |
+| `partial` | 35 – 69.99 | 46.64 |
+| `full` | 70 – 100 | 74.65 |
+
+**Consequência:** ao prever `ai_adoption_stage`, **não usar `ai_adoption_rate` como preditor** (leakage direto — o preditor é a versão contínua do rótulo). A tarefa central é modelar a intensidade de adoção (contínua); o estágio é apenas um "binning" dela.
+
+### 2. Multicolinearidade forte entre preditores
+
+Os principais preditores estão fortemente correlacionados *entre si*, não só com o alvo:
+
+| Par | Correlação |
+|---|---|
+| `ai_maturity_score` ↔ `ai_budget_percentage` | 0.82 |
+| `ai_maturity_score` ↔ `ai_training_hours` | 0.82 |
+| `ai_training_hours` ↔ `ai_failure_rate` | -0.74 |
+| `task_automation_rate` ↔ `time_saved_per_week` | 0.79 |
+
+O `ai_maturity_score` (corr 0.84 com o alvo) funciona como um índice composto de adoção. Na regressão isso deixa os coeficientes instáveis (VIF alto) e o modelo quase circular. **Opções:** removê-lo da regressão, aplicar regularização (Ridge/Lasso) ou reportar o modelo com e sem ele.
+
+Correlação (Pearson) com `ai_adoption_rate` — top preditores:
+
+| Preditivo | Corr |
+|---|---|
+| `ai_maturity_score` | 0.84 |
+| `ai_budget_percentage` | 0.74 |
+| `ai_training_hours` | 0.73 |
+| `task_automation_rate` | 0.70 |
+| `productivity_change_percent` | 0.67 |
+| `ai_failure_rate` | -0.66 |
+
+### 3. Desbalanceamento de classes (alvo do Naive Bayes)
+
+| Classe | Proporção |
+|---|---|
+| `partial` | 52.5% |
+| `pilot` | 42.9% |
+| `none` | 3.5% |
+| `full` | 1.1% |
+
+Acurácia engana aqui (chutar sempre `partial` daria ~52%). O Naive Bayes puro tende a errar quase todo `full` e `none`.
+
+### 4. Estrutura de painel e tendência temporal
+
+- **10.000 empresas × 10–16 respostas** (média 15). Variância *dentro* da empresa (std ≈ 10.1) é comparável à *entre* empresas (≈ 10.7) → o tempo importa.
+- **Tendência clara:** adoção média sobe de 33.5 (2023) → 39.2 (2026), e de Q1 (35.3) → Q4 (37.3).
+- **Efeitos categóricos:** `Technology` (42.5) lidera entre indústrias; `Enterprise` (42.8) bem acima de `Startup` (34.9) e `SME` (34.8); `Oceania` (39.4) e `North America` (39.2) no topo regional.
+
+## Métricas recomendadas
+
+### Regressão (`ai_adoption_rate`, `productivity_change_percent`, `revenue_growth_percent`)
+
+| Métrica | Por quê |
+|---|---|
+| **MAE** | interpretável (pontos percentuais); robusto a outliers |
+| **RMSE** | penaliza erros grandes |
+| **R²** | comparar sempre com o baseline de "prever a média" |
+
+Evitar **MAPE** (o alvo chega a 0, o que explode a métrica).
+
+### Classificação (`ai_adoption_stage`)
+
+| Métrica | Por quê |
+|---|---|
+| **Macro-F1 / macro-recall** | peso igual às 4 classes, expõe o fraco desempenho em `full`/`none` |
+| **Confusion matrix** (4×4) | mostra onde erra |
+| **Precision/recall por classe** | foco em `full` e `none` |
+| **Log-loss** | o Naive Bayes emite probabilidades — mede calibração |
+| **Cohen's kappa** | acerto além do acaso (com 52% de maioria, acurácia pura mente) |
+
+## Estratégia de validação (anti-leakage no painel)
+
+1. **Split temporal:** treina em 2023–2025, testa em 2026 (forward chaining).
+2. **`GroupKFold` por `company_id`** se quiser validação cruzada — a mesma empresa nunca fica em treino e teste ao mesmo tempo.
+3. **Nunca** fazer `train_test_split` aleatório por linha (misturaria as ~15 respostas da mesma empresa).
+4. Agregados por empresa/indústria devem ser **lagged** (só passado), nunca incluindo o registro que está sendo previsto.

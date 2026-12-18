@@ -14,9 +14,13 @@ Sinta-se à vontade para explorar os dados, reproduzir as análises e contribuir
 
 ## 📊 Descrição do dataset
 
-O arquivo **`company_ai_adoption.csv`** contém **150.000 linhas × 43 colunas**, acompanhando **10.000 empresas** ao longo de **4 anos** (2023–2026), com uma resposta por trimestre (~15 respostas por empresa).
+O arquivo **`company_ai_adoption.csv`** (em `original-dataset/`) contém **150.000 linhas × 43 colunas**, acompanhando **10.000 empresas** ao longo de **4 anos** (2023–2026), com uma resposta por trimestre (~15 respostas por empresa).
 
 É uma **estrutura de painel longitudinal**: cada empresa (`company_id`) aparece repetidamente, o que permite analisar trajetórias e tendências ao longo do tempo.
+
+> 📁 **Organização dos dados:** os arquivos originais do Kaggle ficam na pasta
+> **`original-dataset/`**. O dataset de trabalho é o **`company_ai_adoption_raw.csv`**
+> (na raiz), que será carregado e **limpo** pelo programa — veja a seção abaixo.
 
 | Característica | Valor |
 |---|---|
@@ -31,14 +35,44 @@ O arquivo **`company_ai_adoption.csv`** contém **150.000 linhas × 43 colunas**
 >
 > **Nota:** os dados são **sintéticos/compilados** (gerados a partir de fontes como WEF Survey, McKinsey Report etc.), sem problema para o trabalho, mas vale citar essa origem no relatório.
 
+## 🧹 Dataset "raw" (com sujeira controlada)
+
+Para atender o requisito de **pré-processamento** do enunciado (missing value handling, encoding, limpeza), o dado limpo é usado como base para gerar uma versão **"raw"** com problemas de qualidade controlados:
+
+| Arquivo | Origem | Conteúdo |
+|---|---|---|
+| `original-dataset/company_ai_adoption.csv` | Kaggle (original) | **Intacto** — 150.000 linhas, 0% missing, 0 duplicatas |
+| `company_ai_adoption_raw.csv` | gerado por `scripts/inject_dirty_data.py` | Original + **7.500–10.000 linhas sujas** (total aleatório a cada execução) |
+
+A injeção **não altera nenhuma linha existente** — adiciona *novas* linhas com problema, simulando "novos registros chegando com má qualidade":
+
+| Tipo de sujeira | Exemplo |
+|---|---|
+| Duplicatas | cópias exatas (mesmo `response_id`) |
+| Missing **MCAR** (aleatório) | `NaN` em `ai_training_hours`, `ai_budget_percentage`, `ai_investment_per_employee`, … |
+| Missing **MAR** (condicional) | empresas `ai_adoption_stage == none` sem `years_using_ai` / horas / orçamento |
+| Outliers | `ai_adoption_rate = 150`, `revenue_growth_percent = -999`, `num_employees = 0` |
+| Erro de tipo | `num_employees = "1,234"`, `years_using_ai = "five"` |
+| Typos | `"brazil"`, `"USA "`, `"Tech"`, `"startup"`, `"Manufactur."` |
+
+```bash
+python scripts/inject_dirty_data.py            # total aleatório (7.500–10.000)
+python scripts/inject_dirty_data.py --seed 42  # reprodutível (para citar no relatório)
+```
+
+> ⚠️ **Leitura:** o `raw` tem colunas com **tipos mistos** (`num_employees`,
+> `years_using_ai`) — ler com `pd.read_csv(..., low_memory=False)` e normalizar
+> os tipos no pré-processamento. Valores como `"N/A"` e `"  "` são interpretados
+> como `NaN` pelo pandas (comportamento padrão).
+
 ## 🗂️ Arquivos complementares (opcionais)
 
-Além do arquivo principal, o dataset original inclui dois arquivos de apoio, disponíveis no repositório para análises futuras (merge por `country`/`industry`):
+Além do arquivo principal, o dataset original inclui dois arquivos de apoio, disponíveis em `original-dataset/` para análises futuras (merge por `country`/`industry`):
 
 | Arquivo | Formato | Conteúdo |
 |---|---|---|
-| `country_ai_index.csv` | 30 × 8 | Indicadores macro por país: `gdp_per_capita`, `internet_penetration`, `digital_maturity_index`, `country_ai_policy`, `ai_patent_filings_2024`, `ai_researchers_per_million`. |
-| `ai_industry_summary.csv` | 9 × 8 | Agregados por indústria: `avg_ai_adoption_rate`, `avg_productivity_change_percent`, `avg_ai_maturity_score`, `avg_ai_failure_rate`, `avg_jobs_displaced`, `avg_jobs_created`, `avg_customer_satisfaction`. |
+| `original-dataset/country_ai_index.csv` | 30 × 8 | Indicadores macro por país: `gdp_per_capita`, `internet_penetration`, `digital_maturity_index`, `country_ai_policy`, `ai_patent_filings_2024`, `ai_researchers_per_million`. |
+| `original-dataset/ai_industry_summary.csv` | 9 × 8 | Agregados por indústria: `avg_ai_adoption_rate`, `avg_productivity_change_percent`, `avg_ai_maturity_score`, `avg_ai_failure_rate`, `avg_jobs_displaced`, `avg_jobs_created`, `avg_customer_satisfaction`. |
 
 > Mantidos em **background** — não fazem parte do fluxo principal, mas permitem enriquecer o modelo com contexto macro (por país) ou comparar setores sem recalcular os agregados.
 

@@ -42,7 +42,7 @@ Para atender o requisito de **pré-processamento** do enunciado (missing value h
 | Arquivo | Origem | Conteúdo |
 |---|---|---|
 | `original-dataset/company_ai_adoption.csv` | Kaggle (original) | **Intacto** — 150.000 linhas, 0% missing, 0 duplicatas |
-| `company_ai_adoption_s0_raw.csv` (raiz) | gerado por `scripts/inject_dirty_data.py` | Original + **7.500–10.000 linhas sujas** (total aleatório a cada execução) |
+| `company_ai_adoption_s0_raw.csv` (raiz) | gerado por `scripts/inject_dirty_data.py` | Original + **7.500–10.000 linhas sujas** (total e perfil sorteados a cada execução) |
 | `data/company_ai_adoption_s1_clean.csv` | app, opção 3.1 | S0 limpo — 0 missing, 0 duplicatas |
 | `data/company_ai_adoption_s2_encoded.csv` | app, opção 3.2 | 100% numérico (one-hot / ordinal / binário) |
 | `data/company_ai_adoption_s3_features.csv` | app, opção 4 | + features engenheiradas e seleção por correlação |
@@ -61,9 +61,39 @@ A injeção **não altera nenhuma linha existente** — adiciona *novas* linhas 
 | Erro de tipo | `num_employees = "1,234"`, `years_using_ai = "five"` |
 | Typos | `"brazil"`, `"USA "`, `"Tech"`, `"startup"`, `"Manufactur."` |
 
+### 🎲 Gerando o S0: modo dinâmico × modo fixo (seed)
+
+A cada execução o injetor sorteia um **perfil de sujeira** diferente. O que varia por rodada:
+
+| O que varia | Como |
+|---|---|
+| Total de linhas sujas | 7.500–10.000 (requisito do enunciado) |
+| Composição entre os 6 tipos | pesos sorteados (Dirichlet) — uma rodada pode ser dominada por typos, outra por outliers |
+| Fração de células atacadas | probabilidade sorteada por coluna (ex.: 15–60% das linhas no MCAR) |
+| Variantes usadas | pools de typos, erros de tipo e outliers sorteados célula a célula |
+
+Toda rodada inclui os 6 tipos (piso de 200 linhas por tipo), então a limpeza sempre exercita todas as etapas.
+
 ```bash
-python scripts/inject_dirty_data.py            # total aleatório (7.500–10.000)
-python scripts/inject_dirty_data.py --seed 42  # reprodutível (para citar no relatório)
+python scripts/inject_dirty_data.py              # modo dinâmico: S0 diferente a cada execução
+python scripts/inject_dirty_data.py --seed fixed # modo fixo: SEMPRE o mesmo S0 (reprodutível)
+```
+
+- **Sem `--seed`** → útil no desenvolvimento, para ver sujeiras e números de limpeza diferentes a cada rodada.
+- **`--seed fixed`** → gera sempre o **mesmo S0** — é o dataset citado no relatório (qualquer pessoa regenera e obtém os mesmos números de limpeza). A string é convertida numa semente numérica via **SHA-256** (o numpy só aceita inteiro, e `hash()` do Python mudaria a cada processo). Qualquer texto serve: `fixed` é a convenção deste projeto.
+
+Relatório impresso pelo injetor (modo fixo):
+
+```
+Modo:              seed=fixed
+Perfil da rodada:  pesos sorteados [2.67, 1.8, 0.74, 0.96, 2.33, 1.12]
+Total de sujeira:  9,128 linhas (aleatório entre 7,500 e 10,000)
+  duplicatas:       696
+  missing MCAR:     1,552
+  missing MAR:      200
+  outliers:         200
+  erro de tipo:     4,174
+  typos:            2,306
 ```
 
 > ⚠️ **Leitura:** o `raw` tem colunas com **tipos mistos** (`num_employees`,

@@ -149,6 +149,7 @@ CATEGORY_MAP: dict[str, dict[str, str | None]] = {
     "industry": {
         "tech": "Technology",
         "manufactur.": "Manufacturing",
+        "manufactur": "Manufacturing",
     },
     "company_size": {
         "startup": "Startup",

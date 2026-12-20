@@ -1,161 +1,215 @@
-# Plano de Trabalho — Menu obrigatório + Demo de Análise
+# Plano de Trabalho — v3: Estudo do Fenômeno de Adoção de IA
 
 > Projeto: **companies-ai-adoption-viewer** · Trabalho 2 · Programação para Data Science
 >
-> Objetivo: cumprir o **menu obrigatório** do enunciado (9 opções) e, ao mesmo
-> tempo, oferecer uma **demo guiada** que percorre os gráficos na ordem com `Enter`.
+> Atualizado em 19/12/2026 — v3 após ajuste da narrativa.
+> Mudanças da v2: personagem virou **pesquisador** (não investidor); seções técnicas
+> complexas removidas; pergunta central simplificada.
 
-## 1. Conceito: menu obrigatório + demo como submenu
+---
 
-O enunciado exige um menu por **funcionalidade**, com estas opções obrigatórias
-(*"Students may add more options, but these are mandatory"*):
+## 1. A história
 
-> **1. Load Dataset · 2. Data Exploration · 3. Data Preprocessing ·
-> 4. Feature Engineering & Selection · 5. Train Model · 6. Evaluate Model ·
-> 7. Make Predictions · 8. Visualize Results · 9. Exit**
+**Personagem:** um analista/pesquisador de estratégia que está **estudando e investigando** o fenômeno de adoção de IA nas empresas. O objetivo é **entender o cenário atual**, o mercado e a adoção de IA.
 
-A **demo guiada** (percorrer com `Enter`) e o **índice de gráficos** não
-conflitam com isso: viram **submenu** dentro de *Data Exploration →
-Visualizations*. Assim o programa cumpre 100% o enunciado **e** mantém a ideia da
-apresentação narrativa.
+**Pergunta central do trabalho:**
 
-## 2. Menu principal (obrigatório)
+> **"Adotar IA vale a pena? Para quem (setor, porte, região)?"**
+
+> 💡 *Ideia em maturação (pode voltar depois): "qual o nível ideal de adoção — no geral e por setor — e quem está mais longe dele?" A análise de ΔLucro por critérios que geraria esse número ficou fora desta versão por enquanto.*
+
+**Resposta que o estudo entrega (esboço preliminar):**
+
+> *"Vale a pena, com diferenças importantes: empresas maduras em adoção crescem ~10,5%/ano contra ~0,5% de quem não adota; o retorno varia por setor, porte e região; os fatores que mais explicam a adoção são investimento, treinamento e maturidade."*
+
+> ⚠️ **Status deste esboço:** esses números vêm de **checagens exploratórias rápidas** feitas durante o design (scripts descartáveis). **O desenvolvimento do app ainda NÃO foi feito** — o programa vai reproduzir e confirmar essas conclusões formalmente, pelo pipeline do menu. O esboço acima é a *expectativa* do resultado; o resultado oficial é o que o app produzir.
+
+---
+
+## 2. O que o estudo analisa (sem fórmulas complexas)
+
+Quatro blocos descritivos simples, todos por `groupby` + gráfico:
+
+1. **Panorama da adoção** — distribuição da taxa, estágios, por indústria, região, porte e ao longo do tempo (2023–2026).
+2. **Vale a pena?** — comparar resultados de negócio (crescimento de receita, produtividade, redução de custo, satisfação) **por estágio de adoção** e por setor.
+3. **O que explica a adoção** — correlações e coeficientes: quais variáveis mais andam junto com a taxa (investimento, treinamento, maturidade…).
+4. **Impacto no trabalho** — empregos deslocados × criados × requalificados.
+
+---
+
+## 3. Os modelos
+
+| Modelo | Alvo (y) | Preditores (x) | Papel no estudo |
+|---|---|---|---|
+| **Linear Regression** (obrigatório) | `ai_adoption_rate` | **22 numéricas + features engenheiradas** | prever a taxa de uma empresa pelo perfil dela; comparar previsto × real (quem está acima/abaixo do esperado) |
+| **Naive Bayes** (obrigatório) | `ai_adoption_stage` | numéricas + categóricas codificadas | classificar empresas em none/pilot/partial/full |
+| Linear Regression (complementar) | `productivity_change_percent` ou `revenue_growth_percent` | adoção + investimento + drivers | responder "quanto retorna?" — sustenta o "vale a pena?" |
+
+**Decisão de features (já medida em checagem rápida):**
+
+- Modelo com **22 numéricas**: R² = 0,825 · MAE 4,81 · RMSE 6,02 · treino 34 ms.
+- Modelo completo (105): R² = 0,833 · MAE 4,70 · RMSE 5,88 · treino 582 ms (17× mais lento).
+- **Conclusão:** as 22 numéricas entregam ~99% do desempenho — modelo principal enxuto; as 105 ficam como comparação na seção de Feature Selection.
+- **Baseline burro:** chutar a média da adoção (36,4) erra ±14,5 p.p.; o modelo reduz o erro típico para ~±6 p.p.
+
+**Features engenheiradas candidatas (testar e manter as que subirem o R²):**
+
+| Feature | Fórmula | Hipótese |
+|---|---|---|
+| `investimento_absoluto` | `ai_budget_percentage` × `annual_revenue_usd_millions` | investimento em US$, não só % |
+| `ferramentas_por_ano` | `num_ai_tools_used` ÷ `years_using_ai` | ritmo de adoção |
+| `investimento_por_projeto` | investimento absoluto ÷ `ai_projects_active` | tamanho médio dos projetos |
+| `saldo_empregos` | `jobs_created` − `jobs_displaced` | efeito líquido no emprego |
+| `intensidade_capacitacao` | `ai_training_hours` × `ai_budget_percentage` | sinergia gastar + treinar |
+| `adocao_media_setor_lag` | média da adoção do setor no ano anterior | contexto competitivo sem leakage |
+
+**Números de referência (checagens rápidas, a confirmar no app):**
+
+- Regressão simples adoção → produtividade: R² = 0,46 · b = 0,262 (inclinação quase igual em todos os setores: 0,255–0,269).
+- Sequência didática: adoção (R² 0,46) → + treinamento (0,50) → + maturidade (0,55) → 4 variáveis (0,58) ≈ modelo completo de produtividade.
+- Adoção → satisfação: R² = 0,11 (fraca); o que mais explica satisfação é **treinamento** (+0,34) e **baixa taxa de falha** (−0,34), não a adoção em si.
+- **Leakage direto:** usar `ai_adoption_stage` para prever `ai_adoption_rate` infla o R² artificialmente (0,745 → 0,847 no teste simples) — nunca usar.
+- Estágios (desbalanceamento para o NB): partial 52,5% · pilot 42,9% · none 3,5% · full 1,1%.
+
+---
+
+## 4. O menu (9 opções obrigatórias do enunciado) + entrada/saída
 
 ```
 ================  ADOÇÃO DE IA NAS EMPRESAS  ================
- 1. Load Dataset
+ 1. Load Dataset                     (raw sujo + ficha)
  2. Data Exploration
-      2.1 Basic statistics           (ficha, describe, missing report)
-      2.2 Visualizations             (submenu: demo + índice de gráficos)
+      2.1 Basic statistics           (describe, missing, contagens)
+      2.2 Visualizations             (submenu: demo guiada + índice)
  3. Data Preprocessing
-      3.1 Missing value handling     (detecção + imputação)
-      3.2 Encoding                   (one-hot / ordinal / label)
- 4. Feature Engineering & Selection
+      3.1 Missing value handling     (duplicatas, MCAR/MAR, outliers, typos)
+      3.2 Encoding                   (one-hot / ordinal / binário)
+ 4. Feature Engineering & Selection  (fórmulas + correlação)
  5. Train Model                      (Linear Regression / Naive Bayes)
- 6. Evaluate Model                   (métricas + interpretação)
- 7. Make Predictions                 (prever em dados novos)
- 8. Visualize Results                (predito×observado, confusão, coeficientes)
+ 6. Evaluate Model                   (R², MAE, RMSE / confusão, F1)
+ 7. Make Predictions                 (simular perfil de empresa)
+ 8. Visualize Results                (predito×observado, coeficientes, síntese)
  9. Exit
 ============================================================
 ```
 
-- A opção **1 (Load Dataset)** lê `company_ai_adoption_raw.csv` (com sujeira) —
-  o pré-processamento (opção 3) é que limpa e prepara os dados.
-- As opções **2–8** são as etapas do pipeline de ML.
-- A **demo** e o **índice de gráficos** ficam em **2.2 Visualizations**.
-
-## 3. Submenu de visualizações (opção 2.2)
-
-```
-------------  VISUALIZAÇÕES  ------------
- 0. ▶ Demo guiada (Enter avança)
- ----------------------------------------
- 1.  Contexto & ficha do dataset
- 2.  Distribuição da adoção de IA
- 3.  Estágios de adoção (desbalanceamento)
- 4.  Adoção por indústria
- 5.  Adoção por região
- 6.  Adoção por porte
- 7.  Tendência temporal (2023–2026)
- 8.  Correlação dos preditores (heatmap)
- 9.  Investimento × adoção
-10.  Treinamento × adoção
-11.  Maturidade × adoção (multicolinearidade)
-12.  Treinamento × produtividade
-13.  Impacto no emprego (deslocados × criados)
-14.  Regressão: predito × observado + métricas
-15.  Regressão: o que mais pesa (coeficientes)
-16.  Classificação: matriz de confusão
-17.  Classificação: desempenho por classe
-18.  Conclusão: síntese dos fatores
- Q.  Voltar
------------------------------------------
-```
-
-- A **opção 0** é a demo: atravessa os gráficos na ordem com `Enter`.
-- As **opções 1–18** são o "índice" — o usuário pode saltar direto pra qualquer gráfico.
-
-## 4. Arco narrativo (a "linha da história" do `Enter`)
-
-Organizar em **6 atos**, cada um respondendo uma pergunta explícita:
-
-| Ato | Pergunta que responde | Gráficos |
+| Opção | Entrada | Saída |
 |---|---|---|
-| **A. Contexto** | "Do que se trata e de onde vêm os dados?" | ficha do dataset (não é gráfico) |
-| **B. Panorama** | "Como está a adoção hoje?" | 2–6 |
-| **C. A pergunta** | "Ela está crescendo? O que explica isso?" | 7 |
-| **D. Relações** | "Quais fatores se associam à adoção?" | 8–13 |
-| **E. Modelagem** | "Dá pra prever? Com que precisão? O que mais importa?" | 14–17 |
-| **F. Conclusão** | "Qual a resposta final?" | 18 |
+| 1. Load | `company_ai_adoption_raw.csv` (sujo) | DataFrame + ficha (linhas, colunas, tipos, % missing) |
+| 2.1 Statistics | DataFrame | describe, contagens, relatório de missing |
+| 2.2 Visualizations | colunas escolhidas | figura + 1 frase de insight |
+| 3.1 Missing | DataFrame com sujeira | DataFrame limpo + relatório antes×depois |
+| 3.2 Encoding | colunas categóricas | matriz numérica (one-hot/ordinal/binária) |
+| 4. Features | colunas originais | colunas novas (fórmulas) + ranking por correlação |
+| 5. Train | X + y + split temporal | modelos treinados + coeficientes |
+| 6. Evaluate | modelos + teste 2026 | R²/MAE/RMSE · acurácia/confusão/F1 |
+| 7. Predict | perfil de empresa (simulação) | taxa prevista, estágio previsto, produtividade esperada |
+| 8. Visualize | previsões + reais + coeficientes | gráficos finais + síntese do estudo |
 
-Lógica: **mostro → pergunto → investigo → modelo → respondo**. Isso transforma a demo numa
-apresentação, não numa lista solta de gráficos.
+> O `raw` **nunca é sobrescrito**: limpeza e colunas engenheiradas vivem no DataFrame em memória (opcional: salvar "limpo + engenheirado" à parte).
 
-## 5. Índice detalhado dos gráficos
+---
 
-> Legenda: ★ = essencial · ○ = opcional (corta se precisar enxugar).
+## 5. Índice de gráficos (demo guiada em 2.2)
 
-| # | Título | Tipo | Variáveis | Insight que mostra |
+**Arco narrativo: mostro → pergunto → investigo → modelo → concluo.**
+
+| Ato | # | Gráfico | Tipo | Pergunta do estudo |
 |---|---|---|---|---|
-| 1 | Ficha do dataset | cartão/tabela | — | 150k×43, 10k empresas, 0% missing (original) |
-| 2 | Distribuição da adoção | histograma + KDE | `ai_adoption_rate` | adota ~30–40 na média |
-| 3 | Estágios de adoção | barplot | `ai_adoption_stage` | partial 52.5% (desbalanceamento) |
-| 4 | Adoção por indústria ★ | boxplot | `industry` × `ai_adoption_rate` | Technology lidera (42.5) |
-| 5 | Adoção por região | barplot | `region` | Oceania (39.4) / NA (39.2) no topo |
-| 6 | Adoção por porte | barplot | `company_size` | Enterprise (42.8) ≫ Startup (34.9) |
-| 7 | Tendência temporal ★ | linha | `survey_year`/`quarter` | 33.5 (2023) → 39.2 (2026) |
-| 8 | Correlação preditores × alvo ★ | heatmap | top preditores | maturidade 0.84, budget 0.74 |
-| 9 | Investimento × adoção | scatter + tendência | `ai_budget_percentage` × alvo | corr 0.74 |
-| 10 | Treinamento × adoção | scatter | `ai_training_hours` × alvo | corr 0.73 |
-| 11 | Maturidade × adoção ○ | scatter | `ai_maturity_score` × alvo | corr 0.84 + alerta multicolinearidade |
-| 12 | Treinamento × produtividade ★ | scatter | `ai_training_hours` × `productivity_change_percent` | ROI da capacitação |
-| 13 | Impacto no emprego | barplot pareado | `jobs_displaced` × `jobs_created` | balanço de empregos |
-| 14 | Regressão: predito × observado ★ | scatter + linha 45° | predito × `ai_adoption_rate` | + tabela MAE/RMSE/R² |
-| 15 | O que mais pesa ★ | barplot horizontal | coeficientes da regressão | fatores que mais impulsionam |
-| 16 | Matriz de confusão | heatmap 4×4 | `ai_adoption_stage` | onde o Naive Bayes erra |
-| 17 | Desempenho por classe | barplot | macro-F1 / recall por classe | falha em `full`/`none` |
-| 18 | Síntese final | resumo visual | top fatores | a resposta da pergunta |
+| **A. Abertura** | 1 | Ficha do dataset | cartão | "O que tenho em mãos?" |
+| **B. Panorama** | 2 | Distribuição da adoção | hist + KDE | "Como está o mercado?" (média ~36) |
+| | 3 | Estágios de adoção | barplot | "Quem já chegou?" (partial domina) |
+| | 4 | Adoção por indústria | boxplot | "Quais setores lideram?" (Technology 42,5) |
+| | 5 | Adoção por região | barplot | "Onde no mundo?" (Oceania/NA no topo) |
+| | 6 | Adoção por porte | barplot | "Que tipo de empresa?" (Enterprise 42,8) |
+| | 7 | Tendência 2023–2026 | linha | "Está crescendo?" (33,5 → 39,2) |
+| **C. Vale a pena?** | 8 | Correlação preditores × resultados | heatmap | "O que anda junto com o quê?" |
+| | 9 | Resultados por estágio | barplot múltiplo | "Adotar mais rende?" (cresc. 0,5% → 10,5%) |
+| | 10 | Treinamento × produtividade | scatter | "Capacitar paga?" |
+| | 11 | Impacto no emprego | barplot pareado | "Desloca ou cria vagas?" |
+| **D. Modelagem** | 12 | Regressão: predito × observado | scatter 45° | "Dá para prever a adoção?" (R² 0,83) |
+| | 13 | O que mais pesa (coeficientes) | barplot h | "Que fatores mais explicam?" |
+| | 14 | Confusão do Naive Bayes | heatmap 4×4 | "Onde a classificação erra?" |
+| | 15 | Desempenho por classe | barplot | "Erra em que classes?" (full/none) |
+| **E. Conclusão** | 16 | Síntese do estudo | resumo visual | "Vale a pena? Para quem?" |
 
-São **17 gráficos + 1 ficha**, agrupados em 6 atos. Para apresentação com limite de tempo,
-dá pra cortar para ~12 mantendo os ★.
+---
 
-## 6. Cuidados técnicos
+## 6. Cuidados técnicos (obrigatórios)
 
-1. **Dado "raw" (sujeira controlada):** o `Load Dataset` lê
-   `company_ai_adoption_raw.csv`, que contém o original + 7.500–10.000 linhas
-   sujas (duplicatas, missing MCAR/MAR, outliers, erros de tipo, typos) injetadas
-   por `scripts/inject_dirty_data.py`. Ler com `low_memory=False` (colunas de tipo
-   misto) e limpar na opção *Data Preprocessing*.
-2. **Agregados (indústria/região/país):** nos gráficos *descritivos* (atos B–D),
-   calcular a média sobre o painel inteiro é ok — é só descrição. O **data
-   leakage** só aparece quando esses agregados viram *features do modelo* (aí
-   precisam ser `lagged`, usando só o passado). Mencionar isso nos gráficos 8/11
-   e no relatório.
-3. **Validação anti-leakage no painel:** split **temporal** (treina 2023–2025,
-   testa 2026) ou `GroupKFold` por `company_id`. Nunca `train_test_split`
-   aleatório por linha (misturaria as ~15 respostas da mesma empresa).
-4. **Imputação sem leakage:** calcular média/mediana **só no treino**
-   (`fit_transform` no treino, `transform` no teste). Para missing MAR
-   (condicionado ao estágio), imputar **por grupo** (média por setor/estágio).
-5. **`ai_adoption_stage` é derivado de `ai_adoption_rate`** — ao modelar o
-   estágio, não usar a taxa contínua como preditor (leakage direto).
-6. **Multicolinearidade:** `ai_maturity_score`/`ai_budget_percentage`/
-   `ai_training_hours`/`task_automation_rate` fortemente correlacionados —
-   considerar regularização (Ridge/Lasso) ou seleção de features.
-7. **Sequência "next (Enter)":** usar `input("Enter para continuar...")` entre um
-   `plt.show()` e o próximo. Cada gráfico vira uma função
-   (`plot_distribuicao()`, `plot_industria()`, ...), e o menu é um `dict`
-   mapeando número → função. A demo é um `for` sobre a lista de funções na ordem.
+1. **Split temporal** (treino 2023–2025, teste 2026) ou `GroupKFold` por `company_id` — nunca `train_test_split` aleatório (painel: ~15 linhas por empresa).
+2. **Leakage:** `ai_adoption_stage` é derivado de `ai_adoption_rate` — nunca usar um para prever o outro. Agregados só com informação do passado (lag). Imputação com médias calculadas **só no treino**.
+3. **Dados sintéticos/compilados** (Kaggle, base WEF/McKinsey) — citar no relatório; conclusões valem como exercício analítico.
+4. **Interpretação de métricas:** R² = fração da variação explicada (vs chutar a média); MAE = erro médio em p.p.; RMSE/MAE ≈ 1,25 = erros normais (sem outliers extraordinários). 90% dos erros ≤ 9,9 p.p.
+5. **Desbalanceamento do NB:** full = 1,1% do painel — reportar macro-F1 e matriz de confusão, não só acurácia.
+6. **Unidade temporal ambígua:** `ai_training_hours`, `ai_budget_percentage`, `ai_investment_per_employee` sem período documentado — assumir anual e declarar.
 
-## 7. Próximos passos
+---
 
-- [x] Definir conceito: menu obrigatório (9 opções) + demo como submenu.
-- [x] Criar o script de injeção de sujeira (`scripts/inject_dirty_data.py`).
-- [ ] Montar o esqueleto do menu (`main.py` ou módulo `analysis/`).
-- [ ] Implementar `Load Dataset` + relatório de qualidade (antes/depois da limpeza).
-- [ ] Implementar `Data Preprocessing` (missing + encoding) sobre o `raw`.
-- [ ] Implementar as funções de plot na ordem do índice.
-- [ ] Implementar modelos (Linear Regression + Naive Bayes) com validação anti-leakage.
-- [ ] Escolher biblioteca: matplotlib puro ou seaborn.
-- [ ] Definir saída: interativa (janela) + salvar PNG em `output/`.
-- [ ] Escrever o **notebook** (`.ipynb`) em paralelo ao script (entrega exige os dois).
+## 7. Estrutura do código (decidido)
+
+**Estratégia: 1 lógica, 2 frontends** — as funções ficam em módulos; o `main.py` (menu) e o notebook (narrativa) importam os mesmos módulos. Nada de código duplicado.
+
+```
+companies-ai-adoption-viewer/
+├── main.py                    # menu interativo (as 9 opções)
+├── app/                       # ← a lógica (o "cérebro")
+│   ├── __init__.py
+│   ├── state.py               # classe AppState (guarda df/df_clean/X/y/modelos)
+│   ├── data_loader.py         # carregar raw + ficha de qualidade
+│   ├── preprocessing.py       # limpeza (3.1) + encoding (3.2)
+│   ├── features.py            # feature engineering + seleção
+│   ├── models.py              # Linear Regression + Naive Bayes
+│   ├── evaluation.py          # métricas (R², MAE, confusão…)
+│   ├── predictions.py         # simulação de perfil
+│   └── visualization.py       # as ~16 funções de gráfico
+├── notebooks/
+│   └── analise.ipynb          # notebook que importa app.*
+├── scripts/
+│   └── inject_dirty_data.py   # já existe
+├── original-dataset/          # já existe
+├── output/                    # PNGs salvos
+├── requirements.txt           # dependências (pandas, numpy, sklearn, matplotlib, seaborn)
+├── README.md
+└── plano-de-trabalho.md
+```
+
+**Paradigma:** programação estruturada (funções + módulos) — enunciado pede funções e menus; POO completa não agrega aqui. Única classe: `AppState` (estado compartilhado entre as opções do menu, com guards "carregue/treine primeiro").
+
+**Ambiente (consertado em 19/12):** `.venv` recriado com **Python 3.11.2** + pandas 3.1.2, numpy 2.4.6, scikit-learn 1.9.1, matplotlib 3.11.2, seaborn 0.13.2 (ver `requirements.txt`). No PyCharm, selecionar o interpretador em `.venv/bin/python`.
+
+**Notebook:** rodar no VSCode ou PyCharm Professional (ambos suportam `.ipynb`). PyCharm Community não abre notebook nativamente — nesse caso usar VSCode para o notebook e PyCharm para o script.
+
+---
+
+## 8. Checkpoints em ordem
+
+### Fundamentos (concluído)
+- [x] Dataset original em `original-dataset/` (Kaggle intacto + 2 arquivos de apoio).
+- [x] `scripts/inject_dirty_data.py` gerando `company_ai_adoption_raw.csv` (7.500–10.000 linhas sujas).
+- [x] README com dicionário das 43 variáveis e descrição do dataset.
+- [x] Design da narrativa v3: personagem pesquisador + pergunta central "vale a pena? para quem?".
+- [x] Estrutura do código definida (pasta `app/` com módulos + notebook + requisitos).
+- [x] Ambiente Python consertado: `.venv` com Python 3.11.2 + dependências instaladas + `requirements.txt`.
+
+### Análise preparatória (próximo)
+- [ ] Testar as 6 features engenheiradas no modelo (quais sobem o R²) → congelar a lista final.
+- [ ] Confirmar os gráficos descritivos centrais (resultados por estágio, por setor) em script de protótipo.
+
+### Implementação do app (main.py)
+- [ ] Esqueleto do menu (9 opções + submenus + demo com Enter).
+- [ ] Opção 1: Load Dataset + ficha de qualidade (antes/depois).
+- [ ] Opção 2.1: estatísticas básicas.
+- [ ] Opção 3.1: limpeza (duplicatas, missing MCAR/MAR, outliers, typos, tipos).
+- [ ] Opção 3.2: encoding (one-hot/ordinal/binário).
+- [ ] Opção 4: feature engineering (fórmulas documentadas) + seleção por correlação.
+- [ ] Opção 5: treinar Linear Regression (22 + engenheiradas) e Naive Bayes.
+- [ ] Opção 6: avaliar (R²/MAE/RMSE; confusão/macro-F1).
+- [ ] Opção 7: simulação de perfil (empresa → taxa prevista, estágio, produtividade esperada).
+- [ ] Opção 8: gráficos finais (predito×observado, coeficientes, síntese).
+
+### Entrega
+- [ ] Gráficos da demo (índice da seção 5) como funções com 1–2 frases de narrativa cada.
+- [ ] Notebook (.ipynb) em paralelo ao script — entrega exige os dois.
+- [ ] Relatório: história + métricas + limitações (sintético, causalidade, desbalanceamento).
+- [ ] Decidir saída: interativa (janela) + salvar PNGs em `output/`.

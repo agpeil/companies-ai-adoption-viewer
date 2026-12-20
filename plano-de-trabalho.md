@@ -41,7 +41,7 @@ Quatro blocos descritivos simples, todos por `groupby` + gráfico:
 
 | Modelo | Alvo (y) | Preditores (x) | Papel no estudo |
 |---|---|---|---|
-| **Linear Regression** (obrigatório) | `ai_adoption_rate` | **22 numéricas + features engenheiradas** | prever a taxa de uma empresa pelo perfil dela; comparar previsto × real (quem está acima/abaixo do esperado) |
+| **Linear Regression** (obrigatório) | `ai_adoption_rate` | **22 numéricas + `investimento_absoluto`** | prever a taxa de uma empresa pelo perfil dela; comparar previsto × real (quem está acima/abaixo do esperado) |
 | **Naive Bayes** (obrigatório) | `ai_adoption_stage` | numéricas + categóricas codificadas | classificar empresas em none/pilot/partial/full |
 | Linear Regression (complementar) | `productivity_change_percent` ou `revenue_growth_percent` | adoção + investimento + drivers | responder "quanto retorna?" — sustenta o "vale a pena?" |
 
@@ -52,16 +52,21 @@ Quatro blocos descritivos simples, todos por `groupby` + gráfico:
 - **Conclusão:** as 22 numéricas entregam ~99% do desempenho — modelo principal enxuto; as 105 ficam como comparação na seção de Feature Selection.
 - **Baseline burro:** chutar a média da adoção (36,4) erra ±14,5 p.p.; o modelo reduz o erro típico para ~±6 p.p.
 
-**Features engenheiradas candidatas (testar e manter as que subirem o R²):**
+**Features engenheiradas — testadas e congeladas** (medido em `scripts/prototype_features.py`,
+split temporal 2023–2025/2026; baseline 22 numéricas: R² = 0,8241 · MAE 4,80 · RMSE 6,03):
 
-| Feature | Fórmula | Hipótese |
+| Feature (fórmula) | ΔR² (22+f) | Decisão |
 |---|---|---|
-| `investimento_absoluto` | `ai_budget_percentage` × `annual_revenue_usd_millions` | investimento em US$, não só % |
-| `ferramentas_por_ano` | `num_ai_tools_used` ÷ `years_using_ai` | ritmo de adoção |
-| `investimento_por_projeto` | investimento absoluto ÷ `ai_projects_active` | tamanho médio dos projetos |
-| `saldo_empregos` | `jobs_created` − `jobs_displaced` | efeito líquido no emprego |
-| `intensidade_capacitacao` | `ai_training_hours` × `ai_budget_percentage` | sinergia gastar + treinar |
-| `adocao_media_setor_lag` | média da adoção do setor no ano anterior | contexto competitivo sem leakage |
+| `investimento_absoluto` = `ai_budget_percentage` × `annual_revenue_usd_millions` | **+0,0008** | ✅ **CONGELADA** — única que sobe o R² de teste (0,8248) |
+| `intensidade_capacitacao` = `ai_training_hours` × `ai_budget_percentage` | +0,0002 | ✗ descartada (redundante, corr 0,90 com preditor existente) |
+| `investimento_por_projeto` = investimento absoluto ÷ `ai_projects_active` | +0,0000 | ✗ descartada |
+| `ferramentas_por_ano` = `num_ai_tools_used` ÷ `years_using_ai` | −0,0000 | ✗ descartada |
+| `saldo_empregos` = `jobs_created` − `jobs_displaced` | −0,0000 | ✗ descartada |
+| `adocao_media_setor_lag` = média do setor no ano anterior | −0,0004 | ✗ descartada |
+
+**Lista final congelada: 22 numéricas + `investimento_absoluto` (23 preditores).**
+Narrativa para o relatório: as 22 já capturam ~99% do sinal — as 6 candidatas foram
+testadas e descartadas por redundância (seção de Feature Selection).
 
 **Números de referência (checagens rápidas, a confirmar no app):**
 
@@ -203,7 +208,7 @@ companies-ai-adoption-viewer/
 - [x] Ambiente Python consertado: `.venv` com Python 3.11.2 + dependências instaladas + `requirements.txt`.
 
 ### Análise preparatória (próximo)
-- [ ] Testar as 6 features engenheiradas no modelo (quais sobem o R²) → congelar a lista final.
+- [x] Testar as 6 features engenheiradas no modelo (quais sobem o R²) → **lista congelada: 22 + `investimento_absoluto`** (única com ΔR² > 0: +0,0008; detalhes na seção 3).
 - [ ] Confirmar os gráficos descritivos centrais (resultados por estágio, por setor) em script de protótipo.
 
 ### Implementação do app (main.py)

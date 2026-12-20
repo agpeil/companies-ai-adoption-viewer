@@ -12,6 +12,47 @@ Este projeto explora a **adoção de Inteligência Artificial em empresas** a pa
 
 Sinta-se à vontade para explorar os dados, reproduzir as análises e contribuir. Mãos à obra! 🚀
 
+## 📚 Documentação (wiki)
+
+A documentação de contexto completa — o dataset, o setup e a descrição de **cada item do menu** — está na **[wiki.md](wiki.md)**.
+
+## 🚀 Setup
+
+### Requisitos
+
+- **Python 3.11+** (desenvolvido e testado em 3.11.2; o autor também roda em 3.15.2 no macOS).
+- Dependências (pinned em `requirements.txt`):
+
+| Lib | Versão | Uso |
+|---|---|---|
+| pandas | 3.1.2 | manipulação e limpeza dos dados |
+| numpy | 2.4.6 | base numérica |
+| scikit-learn | 1.9.1 | Linear Regression, Naive Bayes e métricas |
+| matplotlib | 3.11.2 | gráficos |
+| seaborn | 0.13.2 | gráficos estatísticos |
+
+### Instalação e execução
+
+```bash
+python -m venv .venv
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+python main.py                     # menu interativo (9 opções)
+```
+
+### Regenerar os dados
+
+```bash
+python scripts/inject_dirty_data.py              # S0 com sujeira nova a cada rodada
+python scripts/inject_dirty_data.py --seed fixed # S0 fixo — o citado no relatório
+```
+
+### Notas técnicas
+
+- **pandas 3:** dtype textual é `str` (não `object`); o S0 tem colunas com tipos mistos — ler sempre com `pd.read_csv(..., low_memory=False)`.
+- Toda a lógica fica em `app/`; `main.py` é só o frontend do menu (o notebook final importará `app.*` — 1 lógica, 2 frontends).
+- Valores como `"N/A"` e `"  "` são interpretados como `NaN` pelo pandas na leitura (comportamento padrão).
+
 ## 📊 Descrição do dataset
 
 O arquivo **`company_ai_adoption.csv`** (em `original-dataset/`) contém **150.000 linhas × 43 colunas**, acompanhando **10.000 empresas** ao longo de **4 anos** (2023–2026), com uma resposta por trimestre (~15 respostas por empresa).
@@ -19,7 +60,7 @@ O arquivo **`company_ai_adoption.csv`** (em `original-dataset/`) contém **150.0
 É uma **estrutura de painel longitudinal**: cada empresa (`company_id`) aparece repetidamente, o que permite analisar trajetórias e tendências ao longo do tempo.
 
 > 📁 **Organização dos dados:** os arquivos originais do Kaggle ficam na pasta
-> **`original-dataset/`**. O dataset de trabalho é o **`company_ai_adoption_raw.csv`**
+> **`original-dataset/`**. O dataset de trabalho é o **`company_ai_adoption_s0_raw.csv`**
 > (na raiz), que será carregado e **limpo** pelo programa — veja a seção abaixo.
 
 | Característica | Valor |

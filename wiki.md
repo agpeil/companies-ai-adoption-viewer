@@ -1,0 +1,149 @@
+# Wiki — companies-ai-adoption-viewer
+
+> Documentação de contexto do projeto: o dataset, o setup e o que cada item do menu faz.
+> Fonte da verdade de decisões: `plano-de-trabalho.md` · Referência rápida: `README.md`.
+
+## 1. O dataset (resumo)
+
+Estudo do fenômeno de adoção de IA: painel longitudinal **sintético** com
+**150.000 linhas × 43 colunas**, acompanhando **10.000 empresas** por **4 anos**
+(2023–2026), uma resposta por trimestre (~15 por empresa).
+
+| Característica | Valor |
+|---|---|
+| Tipos de dados | 15 contínuas · 14 discretas/int · 14 categóricas/texto + temporais e identificadores |
+| Origem | Kaggle (licença CC0) — dados **sintéticos/compilados**, citar no relatório |
+| Qualidade original | 0 linhas duplicadas, 0% células vazias, sem erros de leitura |
+
+### Os alvos (o que os modelos respondem)
+
+| Modelo | Alvo | Preditores | Pergunta do estudo |
+|---|---|---|---|
+| **Linear Regression** (obrigatório) | `ai_adoption_rate` (0–100) | 22 numéricas + `investimento_absoluto` | que perfil de empresa adota mais IA? |
+| **Naive Bayes** (obrigatório) | `ai_adoption_stage` (none/pilot/partial/full) | numéricas + categóricas codificadas | em que estágio uma empresa está? |
+| Linear Regression (complementar) | `productivity_change_percent` / `revenue_growth_percent` | adoção + investimento + drivers | "vale a pena?" — quanto retorna? |
+
+> ⚠️ Estágios desbalanceados: partial 52,5% · pilot 42,9% · none 3,5% · full 1,1% — o NB deve ser avaliado com macro-F1.
+
+### Arquivos por estágio (S0–S3)
+
+Cada etapa do pipeline salva um *snapshot* com nome canônico (S0 nunca é sobrescrito;
+S1–S3 são regenerados pelo app). O original Kaggle fica intocado em `original-dataset/`:
+
+| Estágio | Arquivo | Conteúdo |
+|---|---|---|
+| S0 | `company_ai_adoption_s0_raw.csv` (raiz) | original + 7.500–10.000 linhas sujas (perfil sorteado por rodada; `--seed fixed` fixa) |
+| S1 | `data/company_ai_adoption_s1_clean.csv` | saída da limpeza (3.1) |
+| S2 | `data/company_ai_adoption_s2_encoded.csv` | saída do encoding (3.2) |
+| S3 | `data/company_ai_adoption_s3_features.csv` | saída do feature engineering (4) |
+
+## 2. Setup mínimo
+
+### Requisitos
+
+- **Python 3.11+** (desenvolvido e testado em 3.11.2; o autor também roda em 3.15.2 no macOS).
+- Dependências (pinned em `requirements.txt`):
+
+| Lib | Versão | Uso |
+|---|---|---|
+| pandas | 3.1.2 | manipulação e limpeza dos dados |
+| numpy | 2.4.6 | base numérica |
+| scikit-learn | 1.9.1 | Linear Regression, Naive Bayes e métricas |
+| matplotlib | 3.11.2 | gráficos |
+| seaborn | 0.13.2 | gráficos estatísticos |
+
+### Instalação e execução
+
+```bash
+python -m venv .venv
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+python main.py                     # menu interativo (9 opções)
+```
+
+### Regenerar os dados
+
+```bash
+python scripts/inject_dirty_data.py              # S0 com sujeira nova a cada rodada
+python scripts/inject_dirty_data.py --seed fixed # S0 fixo — o citado no relatório
+```
+
+### Notas técnicas
+
+- **pandas 3:** dtype textual é `str` (não `object`); o S0 tem colunas com tipos mistos — ler sempre com `pd.read_csv(..., low_memory=False)`.
+- Toda a lógica fica em `app/`; `main.py` é só o frontend do menu (o notebook final importará `app.*` — 1 lógica, 2 frontends).
+- Valores como `"N/A"` e `"  "` são interpretados como `NaN` pelo pandas na leitura (comportamento padrão).
+
+## 3. O menu — o que cada item faz
+
+### Índice
+
+| # | Item | Subitens | Status |
+|---|---|---|---|
+| 1 | Load Dataset | — | ✅ implementado |
+| 2 | Data Exploration | 2.1 estatísticas · 2.2 gráficos | 2.1 ✅ · 2.2 em desenvolvimento |
+| 3 | Data Preprocessing | 3.1 limpeza · 3.2 encoding | 3.1 ✅ · 3.2 em desenvolvimento |
+| 4 | Feature Engineering & Selection | — | lista congelada; seleção pendente |
+| 5 | Train Model | LR + NB | em desenvolvimento |
+| 6 | Evaluate Model | métricas | em desenvolvimento |
+| 7 | Make Predictions | simulação de perfil | em desenvolvimento |
+| 8 | Visualize Results | gráficos finais | em desenvolvimento |
+| 9 | Exit | — | ✅ |
+
+### 1. Load Dataset
+
+**O que é:** a porta de entrada — carrega o raw sujo (S0) para a memória e imprime a **ficha de qualidade**, para o usuário ver de cara o tamanho do estrago antes de qualquer limpeza.
+
+**O que faz hoje:** lê `company_ai_adoption_s0_raw.csv` com `low_memory=False` (colunas com tipos mistos) e mostra: linhas × colunas, duplicatas, % de células vazias, tipos presentes, colunas numéricas com texto injetado e a contagem de valores distintos por coluna categórica (contagens anormais = sinal de typos).
+
+**Entrada:** arquivo S0 em disco. **Saída:** DataFrame em memória (estado `raw` do app).
+
+### 2. Data Exploration
+
+**O que é:** a primeira olhada nos dados antes de transformar qualquer coisa — serve para entender o dataset e orientar as análises seguintes.
+
+- **2.1 Basic statistics** ✅ — `describe` das 28 variáveis numéricas + relatório de missing (top 10 por coluna).
+- **2.2 Visualizations** (em desenvolvimento) — submenu com **demo guiada** (avança com Enter, arco narrativo *mostro → pergunto → investigo → modelo → concluo*) e **índice de 16 gráficos**: distribuição da adoção, estágios, adoção por indústria/região/porte, tendência 2023–2026, resultados por estágio, impacto no emprego etc. (lista completa em `app/visualization.py`).
+
+### 3. Data Preprocessing
+
+**O que é:** transformar o S0 sujo em dado utilizável, em duas etapas encadeadas — a limpeza prepara o encoding.
+
+- **3.1 Missing value handling** ✅ — pipeline de limpeza em 5 passos, na ordem: **tipos** (texto injetado em numéricas) → **duplicatas** → **outliers** (fora do domínio documentado viram missing) → **typos** (lookup + validação contra os valores canônicos) → **imputação** (MAR por estágio primeiro, depois MCAR com mediana/moda). Imprime relatório antes×depois e salva `s1_clean.csv`. No S0 fixo: 159.128 → 158.432 linhas; 3.458 células vazias → 0.
+- **3.2 Encoding** (em desenvolvimento) — transforma as 14 categóricas em números: **one-hot** para as sem ordem (`country`, `industry`, …), **ordinal** para as com ordem (`ai_adoption_stage`: none < pilot < partial < full), **binário** para sim/não. Salva `s2_encoded.csv`. Importa porque Linear Regression e Naive Bayes só aceitam números — e encoding errado piora a métrica.
+
+### 4. Feature Engineering & Selection
+
+**O que é:** criar colunas novas por fórmula e selecionar as que realmente ajudam o modelo.
+
+**Lista congelada:** das 6 candidatas testadas (`scripts/prototype_features.py`, split temporal 2023–2025/2026), só **`investimento_absoluto` = `ai_budget_percentage` × `annual_revenue_usd_millions`** subiu o R² de teste (+0,0008: 0,8241 → 0,8248). As outras 5 (`intensidade_capacitacao`, `investimento_por_projeto`, `ferramentas_por_ano`, `saldo_empregos`, `adocao_media_setor_lag`) foram descartadas por redundância — entram no relatório como "testadas e descartadas".
+
+**Pendente:** seleção por correlação (`select_features`) e salvar `s3_features.csv`.
+
+### 5. Train Model
+
+**O que é:** treinar os dois modelos obrigatórios do enunciado.
+
+- **Linear Regression** prevê `ai_adoption_rate` com as 22 numéricas + `investimento_absoluto`. Referência: **R² ≈ 0,825 · MAE 4,80 · RMSE 6,03** no split temporal (o baseline "chutar a média" erra ±14,5 p.p.).
+- **Naive Bayes** classifica `ai_adoption_stage` em 4 classes usando as numéricas + categóricas codificadas.
+
+**Regras de ouro (anti-leakage):** split **temporal** (treino 2023–2025, teste 2026) — nunca aleatório, porque o painel tem ~15 linhas por empresa; e `ai_adoption_stage` **nunca** entra como preditor de `ai_adoption_rate` (inflaria o R² de 0,745 para 0,847 artificialmente).
+
+### 6. Evaluate Model
+
+**O que é:** medir, no ano de teste (2026), se os modelos prestam.
+
+- Regressão: **R², MAE e RMSE**, comparados com o baseline ingênuo.
+- Classificação: **matriz de confusão, acurácia e macro-F1** — a macro-F1 é obrigatória aqui por causa do desbalanceamento dos estágios.
+
+### 7. Make Predictions
+
+**O que é:** usar os modelos fora do dataset — o usuário descreve uma empresa (setor, porte, orçamento de IA, horas de treinamento…) e o app devolve **três respostas**: taxa de adoção prevista (LR), estágio previsto (NB) e produtividade esperada (modelo complementar). É a peça narrativa do estudo: *"vale a pena? para quem?"*.
+
+### 8. Visualize Results
+
+**O que é:** os gráficos finais da análise — **predito × observado** (onde o modelo acerta e erra), **coeficientes do modelo** (o que mais pesa na adoção) e a **síntese do estudo** (um painel que fecha a história). As figuras são salvas em `output/` para uso no relatório.
+
+### 9. Exit
+
+Encerra o programa com uma despedida. ✅

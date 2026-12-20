@@ -41,3 +41,9 @@ Ela contém o fluxo de trabalho detalhado, as convenções e os critérios de qu
 - Os dados são sintéticos/compilados — citar isso na descrição do dataset no relatório.
 - Siga as convenções de código, nomes de variáveis e padrões descritos na skill.
 
+## Regra de trabalho (git)
+
+- **Nunca commitar por conta própria** (`git add` / `git commit`): só fazer commit quando o usuário
+  pedir **explicitamente**. Preparar arquivos, rodar testes e deixar o trabalho pronto é permitido;
+  a decisão e o momento do commit são sempre do usuário.
+

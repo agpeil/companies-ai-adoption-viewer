@@ -197,10 +197,10 @@ companies-ai-adoption-viewer/
 - [ ] Confirmar os gráficos descritivos centrais (resultados por estágio, por setor) em script de protótipo.
 
 ### Implementação do app (main.py)
-- [ ] Esqueleto do menu (9 opções + submenus + demo com Enter).
-- [ ] Opção 1: Load Dataset + ficha de qualidade (antes/depois).
-- [ ] Opção 2.1: estatísticas básicas.
-- [ ] Opção 3.1: limpeza (duplicatas, missing MCAR/MAR, outliers, typos, tipos).
+- [x] Esqueleto do menu (9 opções + submenus + demo com Enter).
+- [x] Opção 1: Load Dataset + ficha de qualidade (antes/depois).
+- [x] Opção 2.1: estatísticas básicas.
+- [x] Opção 3.1: limpeza (duplicatas, missing MCAR/MAR, outliers, typos, tipos) + salvar `data/company_ai_adoption_clean.csv`.
 - [ ] Opção 3.2: encoding (one-hot/ordinal/binário).
 - [ ] Opção 4: feature engineering (fórmulas documentadas) + seleção por correlação.
 - [ ] Opção 5: treinar Linear Regression (22 + engenheiradas) e Naive Bayes.

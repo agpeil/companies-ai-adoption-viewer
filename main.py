@@ -1,21 +1,191 @@
-# This is a sample Python script.
+#!/usr/bin/env python3
+"""companies-ai-adoption-viewer — menu principal.
 
-# Press ⌃R to execute it or replace it with your code.
-# Press Double ⇧ to search everywhere for classes, files, tool windows, actions, and settings.
+Estudo do fenômeno de adoção de IA nas empresas (Trabalho 2 · Programação
+para Data Science). O menu implementa as 9 opções obrigatórias do enunciado;
+as opções em desenvolvimento exibem aviso amigável.
+"""
+
+from __future__ import annotations
+
+from app.state import AppState
+from app import data_loader, preprocessing, visualization
+
+TITLE = "============  ADOÇÃO DE IA NAS EMPRESAS  ============"
 
 
-def print_hi(name):
-    # Use a breakpoint in the code line below to debug your script.
-    print(f'Hi, {name}')  # Press ⌘F8 to toggle the breakpoint.
+def print_header() -> None:
+    print()
+    print(TITLE)
+    print("Estudo do fenômeno de adoção de IA nas empresas")
+    print("Dataset: painel 2023–2026 · 10.000 empresas · 150.000+ registros")
 
 
-# Press the green button in the gutter to run the script.
-if __name__ == '__main__':
-    print_hi('PyCharm')
+def print_main_menu() -> None:
+    print(
+        """
+ 1. Load Dataset
+ 2. Data Exploration
+ 3. Data Preprocessing
+ 4. Feature Engineering & Selection
+ 5. Train Model
+ 6. Evaluate Model
+ 7. Make Predictions
+ 8. Visualize Results
+ 9. Exit
+"""
+    )
 
-# See PyCharm help at https://www.jetbrains.com/help/pycharm/
 
-#
-# Ok, gostei deste plano, então vamos discutir isso antes de mudar o plano, criamos uma persona com uma problematica dentro deste dataset, certo?
-#
-# Somos um consultor contratado por uma empresa, para avaliar o seu desempenho dentro dos concorrentes, esta empresa está em dúvida de quanto investir em IA, é uma empresa do setor financeiro e tech mas também atua na area de contabilidade na europa, ela atua nestas 3 industrias e possui multiplos produtos digitais servindo a todos os setores, financeiro e também contabilidade.
+# ---------------------------------------------------------------------------
+# Opções do menu
+# ---------------------------------------------------------------------------
+def option_load(state: AppState) -> None:
+    """1. Load Dataset: lê o raw sujo e mostra a ficha de qualidade."""
+    print("\nCarregando dataset raw (com sujeira controlada)...")
+    state.raw = data_loader.load_raw()
+    print(data_loader.quality_report(state.raw))
+    print(f"\n✅ Dataset carregado: {len(state.raw):,} linhas em memória.")
+
+
+def submenu_exploration(state: AppState) -> None:
+    """2. Data Exploration: estatísticas + visualizações."""
+    if not state.require_raw():
+        return
+    while True:
+        print(
+            """
+ ------------  DATA EXPLORATION  ------------
+  2.1 Basic statistics    (describe + missing report)
+  2.2 Visualizations      (submenu de gráficos)
+  q. Voltar
+ -------------------------------------------
+"""
+        )
+        choice = input("Escolha: ").strip().lower()
+        if choice == "q":
+            return
+        if choice == "2.1":
+            print(data_loader.basic_statistics(state.raw))
+        elif choice == "2.2":
+            submenu_visualizations(state)
+        else:
+            print("Opção inválida.")
+
+
+def submenu_visualizations(state: AppState) -> None:
+    """2.2 Visualizations: índice dos gráficos (em desenvolvimento)."""
+    while True:
+        print("\n ------------  VISUALIZAÇÕES  ------------")
+        print(" 0. ▶ Demo guiada (Enter avança)   [em breve]")
+        print(" ----------------------------------------")
+        for num, title in visualization.CHART_INDEX:
+            print(f" {num:>2}. {title}")
+        print("  q. Voltar")
+        print(" ----------------------------------------")
+        choice = input("Escolha: ").strip().lower()
+        if choice == "q":
+            return
+        if choice == "0":
+            print("⚠️  Demo guiada em desenvolvimento (checkpoint: gráficos).")
+            continue
+        try:
+            num = int(choice)
+            title = dict(visualization.CHART_INDEX).get(num)
+            if title:
+                print(f"\n📊 {title} — em desenvolvimento (checkpoint: gráficos).")
+            else:
+                print("Gráfico inexistente.")
+        except ValueError:
+            print("Opção inválida.")
+
+
+def submenu_preprocessing(state: AppState) -> None:
+    """3. Data Preprocessing: limpeza + encoding."""
+    while True:
+        print(
+            """
+ ------------  DATA PREPROCESSING  ------------
+  3.1 Missing value handling   (limpeza completa + salvar CSV limpo)
+  3.2 Encoding                 (one-hot / ordinal)   [em breve]
+  q. Voltar
+ -------------------------------------------
+"""
+        )
+        choice = input("Escolha: ").strip().lower()
+        if choice == "q":
+            return
+        if choice == "3.1":
+            if not state.require_raw():
+                continue
+            print("\nExecutando a limpeza (tipos -> duplicatas -> outliers -> typos -> missing)...")
+            state.clean, report = preprocessing.clean_pipeline(state.raw, save=True)
+            print(report)
+        elif choice == "3.2":
+            print("⚠️  Encoding em desenvolvimento (checkpoint seguinte).")
+        else:
+            print("Opção inválida.")
+
+
+def option_features(state: AppState) -> None:
+    """4. Feature Engineering & Selection."""
+    print("⚠️  Em desenvolvimento (checkpoint: testar as 6 features candidatas).")
+
+
+def option_train(state: AppState) -> None:
+    """5. Train Model."""
+    print("⚠️  Em desenvolvimento (checkpoint: Linear Regression + Naive Bayes).")
+
+
+def option_evaluate(state: AppState) -> None:
+    """6. Evaluate Model."""
+    print("⚠️  Em desenvolvimento (checkpoint: R²/MAE/RMSE + confusão/F1).")
+
+
+def option_predict(state: AppState) -> None:
+    """7. Make Predictions."""
+    print("⚠️  Em desenvolvimento (checkpoint: simulação de perfil).")
+
+
+def option_visualize(state: AppState) -> None:
+    """8. Visualize Results."""
+    print("⚠️  Em desenvolvimento (checkpoint: gráficos finais + síntese).")
+
+
+# ---------------------------------------------------------------------------
+# Loop principal
+# ---------------------------------------------------------------------------
+def main() -> None:
+    state = AppState()
+    print_header()
+    print("\nBem-vindo(a)! Este estudo investiga se a adoção de IA vale a pena")
+    print("e para quem (setor, porte, região). Carregue o dataset para começar.")
+
+    while True:
+        print_main_menu()
+        choice = input("Opção: ").strip()
+        if choice == "1":
+            option_load(state)
+        elif choice == "2":
+            submenu_exploration(state)
+        elif choice == "3":
+            submenu_preprocessing(state)
+        elif choice == "4":
+            option_features(state)
+        elif choice == "5":
+            option_train(state)
+        elif choice == "6":
+            option_evaluate(state)
+        elif choice == "7":
+            option_predict(state)
+        elif choice == "8":
+            option_visualize(state)
+        elif choice == "9":
+            print("\nEncerrando. Até a próxima análise! 👋")
+            break
+        else:
+            print("Opção inválida — escolha de 1 a 9.")
+
+
+if __name__ == "__main__":
+    main()

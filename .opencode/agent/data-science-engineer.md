@@ -19,7 +19,7 @@ Ela contém o fluxo de trabalho detalhado, as convenções e os critérios de qu
 
 - **Dataset original:** `original-dataset/company_ai_adoption.csv` — 150.000 linhas × 43 colunas,
   painel longitudinal de 10.000 empresas acompanhadas por 4 anos (2023–2026), ~15 respostas por empresa.
-- **Dataset de trabalho:** `company_ai_adoption_raw.csv` — o original + 7.500–10.000 linhas sujas
+- **Dataset de trabalho:** `company_ai_adoption_s0_raw.csv` — o original + 7.500–10.000 linhas sujas
   (duplicatas, missing MCAR/MAR, outliers, erros de tipo, typos) injetadas por
   `scripts/inject_dirty_data.py`. É o arquivo a carregar e **limpar** no pré-processamento.
 - **Qualidade dos dados originais:** 0 linhas duplicadas, 0% de células vazias, sem erros de leitura.

@@ -95,18 +95,28 @@ Quatro blocos descritivos simples, todos por `groupby` + gráfico:
 
 | Opção | Entrada | Saída |
 |---|---|---|
-| 1. Load | `company_ai_adoption_raw.csv` (sujo) | DataFrame + ficha (linhas, colunas, tipos, % missing) |
+| 1. Load | `company_ai_adoption_s0_raw.csv` (sujo) | DataFrame + ficha (linhas, colunas, tipos, % missing) |
 | 2.1 Statistics | DataFrame | describe, contagens, relatório de missing |
 | 2.2 Visualizations | colunas escolhidas | figura + 1 frase de insight |
-| 3.1 Missing | DataFrame com sujeira | DataFrame limpo + relatório antes×depois |
-| 3.2 Encoding | colunas categóricas | matriz numérica (one-hot/ordinal/binária) |
-| 4. Features | colunas originais | colunas novas (fórmulas) + ranking por correlação |
+| 3.1 Missing | DataFrame com sujeira | DataFrame limpo + relatório antes×depois + salva `s1_clean.csv` |
+| 3.2 Encoding | colunas categóricas | matriz numérica (one-hot/ordinal/binária) + salva `s2_encoded.csv` |
+| 4. Features | colunas originais | colunas novas (fórmulas) + ranking por correlação + salva `s3_features.csv` |
 | 5. Train | X + y + split temporal | modelos treinados + coeficientes |
 | 6. Evaluate | modelos + teste 2026 | R²/MAE/RMSE · acurácia/confusão/F1 |
 | 7. Predict | perfil de empresa (simulação) | taxa prevista, estágio previsto, produtividade esperada |
 | 8. Visualize | previsões + reais + coeficientes | gráficos finais + síntese do estudo |
 
-> O `raw` **nunca é sobrescrito**: limpeza e colunas engenheiradas vivem no DataFrame em memória (opcional: salvar "limpo + engenheirado" à parte).
+> **Arquivos por estágio (S0–S3)** — cada etapa salva um snapshot com nome canônico:
+>
+> | Estágio | Arquivo | Etapa |
+> |---|---|---|
+> | S0 | `company_ai_adoption_s0_raw.csv` (raiz, git) | raw sujo — **nunca é sobrescrito** |
+> | S1 | `data/company_ai_adoption_s1_clean.csv` | saída da 3.1 (limpeza) |
+> | S2 | `data/company_ai_adoption_s2_encoded.csv` | saída da 3.2 (encoding) |
+> | S3 | `data/company_ai_adoption_s3_features.csv` | saída da 4 (features + seleção) |
+>
+> O original Kaggle fica em `original-dataset/` (é a *fonte*, não um estágio). S1–S3 são
+> regeneráveis: sempre produzidos em sequência pelo app, nunca editados à mão.
 
 ---
 
@@ -186,7 +196,7 @@ companies-ai-adoption-viewer/
 
 ### Fundamentos (concluído)
 - [x] Dataset original em `original-dataset/` (Kaggle intacto + 2 arquivos de apoio).
-- [x] `scripts/inject_dirty_data.py` gerando `company_ai_adoption_raw.csv` (7.500–10.000 linhas sujas).
+- [x] `scripts/inject_dirty_data.py` gerando `company_ai_adoption_s0_raw.csv` (7.500–10.000 linhas sujas).
 - [x] README com dicionário das 43 variáveis e descrição do dataset.
 - [x] Design da narrativa v3: personagem pesquisador + pergunta central "vale a pena? para quem?".
 - [x] Estrutura do código definida (pasta `app/` com módulos + notebook + requisitos).
@@ -200,7 +210,7 @@ companies-ai-adoption-viewer/
 - [x] Esqueleto do menu (9 opções + submenus + demo com Enter).
 - [x] Opção 1: Load Dataset + ficha de qualidade (antes/depois).
 - [x] Opção 2.1: estatísticas básicas.
-- [x] Opção 3.1: limpeza (duplicatas, missing MCAR/MAR, outliers, typos, tipos) + salvar `data/company_ai_adoption_clean.csv`.
+- [x] Opção 3.1: limpeza (duplicatas, missing MCAR/MAR, outliers, typos, tipos) + salvar `data/company_ai_adoption_s1_clean.csv`.
 - [ ] Opção 3.2: encoding (one-hot/ordinal/binário).
 - [ ] Opção 4: feature engineering (fórmulas documentadas) + seleção por correlação.
 - [ ] Opção 5: treinar Linear Regression (22 + engenheiradas) e Naive Bayes.

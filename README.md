@@ -42,7 +42,13 @@ Para atender o requisito de **pré-processamento** do enunciado (missing value h
 | Arquivo | Origem | Conteúdo |
 |---|---|---|
 | `original-dataset/company_ai_adoption.csv` | Kaggle (original) | **Intacto** — 150.000 linhas, 0% missing, 0 duplicatas |
-| `company_ai_adoption_raw.csv` | gerado por `scripts/inject_dirty_data.py` | Original + **7.500–10.000 linhas sujas** (total aleatório a cada execução) |
+| `company_ai_adoption_s0_raw.csv` (raiz) | gerado por `scripts/inject_dirty_data.py` | Original + **7.500–10.000 linhas sujas** (total aleatório a cada execução) |
+| `data/company_ai_adoption_s1_clean.csv` | app, opção 3.1 | S0 limpo — 0 missing, 0 duplicatas |
+| `data/company_ai_adoption_s2_encoded.csv` | app, opção 3.2 | 100% numérico (one-hot / ordinal / binário) |
+| `data/company_ai_adoption_s3_features.csv` | app, opção 4 | + features engenheiradas e seleção por correlação |
+
+> **Convenção S0–S3:** cada etapa do pipeline salva um *snapshot* com nome canônico.
+> O S0 **nunca é sobrescrito**; S1–S3 são regenerados em sequência pelo app (nunca editados à mão).
 
 A injeção **não altera nenhuma linha existente** — adiciona *novas* linhas com problema, simulando "novos registros chegando com má qualidade":
 

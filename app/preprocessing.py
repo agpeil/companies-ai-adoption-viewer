@@ -20,7 +20,7 @@ import numpy as np
 import pandas as pd
 from pandas.api import types as pd_types
 
-from app.data_loader import CLEAN_PATH
+from app.data_loader import S1_CLEAN_PATH
 
 # ---------------------------------------------------------------------------
 # 1) Tipos numéricos corrompidos por texto
@@ -283,8 +283,8 @@ def clean_pipeline(df: pd.DataFrame, save: bool = True) -> tuple[pd.DataFrame, s
     df, n_imputed = impute_missing(df)
 
     if save:
-        Path(CLEAN_PATH).parent.mkdir(parents=True, exist_ok=True)
-        df.to_csv(CLEAN_PATH, index=False)
+        Path(S1_CLEAN_PATH).parent.mkdir(parents=True, exist_ok=True)
+        df.to_csv(S1_CLEAN_PATH, index=False)
 
     report = [
         "=" * 60,
@@ -299,7 +299,7 @@ def clean_pipeline(df: pd.DataFrame, save: bool = True) -> tuple[pd.DataFrame, s
         f"Typos/categorias corrig.: {n_typos:>6,}",
         f"Valores imputados        : {n_imputed:>6,}",
         "-" * 60,
-        f"Arquivo salvo: {CLEAN_PATH}" if save else "Arquivo NÃO salvo.",
+        f"Arquivo salvo: {S1_CLEAN_PATH}" if save else "Arquivo NÃO salvo.",
         "=" * 60,
     ]
     return df, "\n".join(report)

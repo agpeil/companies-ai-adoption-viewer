@@ -18,7 +18,7 @@ Tipos de sujeira injetada:
   6. Typos em categóricas  -> variações de escrita/grafia.
 
 Saída:
-  - `company_ai_adoption_raw.csv`  ->  original (150.000) + linhas sujas.
+  - `company_ai_adoption_s0_raw.csv`  ->  original (150.000) + linhas sujas.
 
 Uso:
     python scripts/inject_dirty_data.py [--seed 42]
@@ -35,7 +35,7 @@ import pandas as pd
 # Configuração
 # ---------------------------------------------------------------------------
 BASE = "original-dataset/company_ai_adoption.csv"
-OUT = "company_ai_adoption_raw.csv"
+OUT = "company_ai_adoption_s0_raw.csv"
 
 # Intervalo (inclusivo) do total de linhas sujas por execução.
 TOTAL_MIN, TOTAL_MAX = 7_500, 10_000

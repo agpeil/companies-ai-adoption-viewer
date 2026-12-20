@@ -4,8 +4,15 @@ from __future__ import annotations
 
 import pandas as pd
 
-RAW_PATH = "company_ai_adoption_raw.csv"
-CLEAN_PATH = "data/company_ai_adoption_clean.csv"
+# Convenção de arquivos por estágio do pipeline (S0 → S3):
+#   S0 = raw sujo (raiz, rastreado no git) — gerado por inject_dirty_data.py
+#   S1 = limpo          (opção 3.1)        — salvo pelo clean_pipeline
+#   S2 = codificado     (opção 3.2)        — salvo pelo encode_categoricals
+#   S3 = features       (opção 4)          — salvo pelo feature pipeline
+S0_RAW_PATH = "company_ai_adoption_s0_raw.csv"
+S1_CLEAN_PATH = "data/company_ai_adoption_s1_clean.csv"
+S2_ENCODED_PATH = "data/company_ai_adoption_s2_encoded.csv"
+S3_FEATURES_PATH = "data/company_ai_adoption_s3_features.csv"
 
 # Colunas que, por projeto, deveriam ser numéricas (usadas no diagnóstico de tipos).
 NUMERIC_COLUMNS = [
@@ -28,7 +35,7 @@ CATEGORICAL_COLUMNS = [
 ]
 
 
-def load_raw(path: str = RAW_PATH) -> pd.DataFrame:
+def load_raw(path: str = S0_RAW_PATH) -> pd.DataFrame:
     """Carrega o dataset raw (com sujeira controlada).
 
     `low_memory=False` é obrigatório: colunas com tipos mistos (ex.: texto

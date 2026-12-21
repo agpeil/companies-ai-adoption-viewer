@@ -1,4 +1,4 @@
-"""Limpeza do dataset raw (opção 3.1 do menu).
+"""Pré-processamento: limpeza (opção 3.1) + encoding (opção 3.2).
 
 Pipeline da limpeza (cada etapa prepara a próxima):
   1. fix_column_types  -> converte texto injetado em colunas numéricas
@@ -20,7 +20,7 @@ import numpy as np
 import pandas as pd
 from pandas.api import types as pd_types
 
-from app.data_loader import S1_CLEAN_PATH
+from app.data_loader import S1_CLEAN_PATH, S2_ENCODED_PATH
 
 # ---------------------------------------------------------------------------
 # 1) Tipos numéricos corrompidos por texto
@@ -304,3 +304,97 @@ def clean_pipeline(df: pd.DataFrame, save: bool = True) -> tuple[pd.DataFrame, s
         "=" * 60,
     ]
     return df, "\n".join(report)
+
+
+# ---------------------------------------------------------------------------
+# 6) Encoding das categóricas (opção 3.2): ordinal + binário + one-hot
+# ---------------------------------------------------------------------------
+# Ordinal: categorias COM ordem natural (mapeadas in-place, escala crescente).
+ORDINAL_MAPS: dict[str, dict[str, int]] = {
+    "ai_adoption_stage": {"none": 0, "pilot": 1, "partial": 2, "full": 3},
+    "company_size": {"Startup": 0, "SME": 1, "Enterprise": 2},
+    "company_age_group": {"0-5 years": 0, "6-15 years": 1, "16-30 years": 2, "30+ years": 3},
+    "data_privacy_level": {"Low": 0, "Medium": 1, "High": 2},
+    "quarter": {"Q1": 1, "Q2": 2, "Q3": 3, "Q4": 4},
+}
+
+# Binário: sim/não -> 0/1.
+BINARY_MAPS: dict[str, dict[str, int]] = {
+    "ai_ethics_committee": {"No": 0, "Yes": 1},
+}
+
+# One-hot: categorias SEM ordem natural (drop_first evita colinearidade
+# perfeita com o intercepto da regressão linear).
+ONEHOT_COLS = [
+    "country", "region", "industry", "ai_primary_tool",
+    "ai_use_case", "survey_source", "data_collection_method",
+]
+
+
+def encode_categoricals(df: pd.DataFrame, save: bool = True) -> tuple[pd.DataFrame, str]:
+    """Transforma as colunas categóricas em numéricas (opção 3.2).
+
+    Estratégia por tipo de categoria:
+      - Ordinal  (ordem natural)  -> mapeada in-place para escala 0..n.
+      - Binário  (sim/não)        -> mapeada in-place para 0/1.
+      - One-hot  (sem ordem)      -> expandida em k-1 colunas binárias
+        (drop_first), cada uma nomeada `coluna_valor`.
+
+    Exige o dataset limpo (3.1): os valores já são canônicos, então os
+    mapeamentos cobrem tudo; se algo escapar, o relatório sinaliza.
+    """
+    df = df.copy()
+    n_cols_start = df.shape[1]
+
+    # 1) Ordinal + 2) Binário (in-place).
+    unexpected = 0
+    for col, mapping in {**ORDINAL_MAPS, **BINARY_MAPS}.items():
+        df[col] = df[col].map(mapping)
+        unexpected += int(df[col].isna().sum())
+
+    # 3) One-hot (drop_first): conta as colunas novas antes de expandir.
+    n_unique = {col: int(df[col].nunique()) for col in ONEHOT_COLS}
+    df = pd.get_dummies(df, columns=ONEHOT_COLS, drop_first=True)
+    total_oh = sum(max(n_unique[col] - 1, 0) for col in ONEHOT_COLS)
+
+    if save:
+        Path(S2_ENCODED_PATH).parent.mkdir(parents=True, exist_ok=True)
+        df.to_csv(S2_ENCODED_PATH, index=False)
+
+    def _render(mapping: dict[str, int]) -> str:
+        return "  ".join(f"{k}→{v}" for k, v in mapping.items())
+
+    lines = [
+        "=" * 60,
+        "RELATÓRIO DO ENCODING (categóricas → numéricas)",
+        "=" * 60,
+        "Ordinal (ordem natural, in-place):",
+    ]
+    for col, mapping in ORDINAL_MAPS.items():
+        lines.append(f"  {col:24s} : {_render(mapping)}")
+    lines.append("Binário (0/1, in-place):")
+    for col, mapping in BINARY_MAPS.items():
+        lines.append(f"  {col:24s} : {_render(mapping)}")
+    lines.append("One-hot (drop_first=True):")
+    for col in ONEHOT_COLS:
+        lines.append(f"  {col:24s} : {n_unique[col]} categorias -> {n_unique[col] - 1} colunas")
+    lines += [
+        "-" * 60,
+        f"Categóricas processadas : {len(ORDINAL_MAPS) + len(BINARY_MAPS) + len(ONEHOT_COLS)}",
+        f"  ordinal (in-place)     : {len(ORDINAL_MAPS)}",
+        f"  binário (in-place)     : {len(BINARY_MAPS)}",
+        f"  one-hot (novas colunas): {total_oh}",
+        f"Colunas: {n_cols_start} -> {df.shape[1]}",
+        f"Células vazias: {int(df.isna().sum().sum())}",
+    ]
+    if unexpected:
+        lines.append(
+            f"⚠️  {unexpected} valores fora dos mapeamentos (virariam NaN) — "
+            "não deveria acontecer após a limpeza 3.1."
+        )
+    lines += [
+        "-" * 60,
+        f"Arquivo salvo: {S2_ENCODED_PATH}" if save else "Arquivo NÃO salvo.",
+        "=" * 60,
+    ]
+    return df, "\n".join(lines)

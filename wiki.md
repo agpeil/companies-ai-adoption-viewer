@@ -41,7 +41,7 @@ S1–S3 são regenerados pelo app). O original Kaggle fica intocado em `original
 
 ### Requisitos
 
-- **Python 3.11+** (desenvolvido e testado em 3.11.2; o autor também roda em 3.15.2 no macOS).
+- **Python 3.15.2** (ambiente de desenvolvimento do autor, macOS; o projeto requer Python 3.11+ — as checagens no container usam 3.11.2).
 - Dependências (pinned em `requirements.txt`):
 
 | Lib | Versão | Uso |
@@ -55,6 +55,8 @@ S1–S3 são regenerados pelo app). O original Kaggle fica intocado em `original
 ### Instalação e execução
 
 ```bash
+git clone https://github.com/andreguipeil/companies-ai-adoption-viewer.git
+cd companies-ai-adoption-viewer
 python -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
@@ -82,7 +84,7 @@ python scripts/inject_dirty_data.py --seed fixed # S0 fixo — o citado no relat
 |---|---|---|---|
 | 1 | Load Dataset | — | ✅ implementado |
 | 2 | Data Exploration | 2.1 estatísticas · 2.2 gráficos | 2.1 ✅ · 2.2 em desenvolvimento |
-| 3 | Data Preprocessing | 3.1 limpeza · 3.2 encoding | 3.1 ✅ · 3.2 em desenvolvimento |
+| 3 | Data Preprocessing | 3.1 limpeza · 3.2 encoding | 3.1 ✅ · 3.2 ✅ |
 | 4 | Feature Engineering & Selection | — | lista congelada; seleção pendente |
 | 5 | Train Model | LR + NB | em desenvolvimento |
 | 6 | Evaluate Model | métricas | em desenvolvimento |
@@ -110,7 +112,7 @@ python scripts/inject_dirty_data.py --seed fixed # S0 fixo — o citado no relat
 **O que é:** transformar o S0 sujo em dado utilizável, em duas etapas encadeadas — a limpeza prepara o encoding.
 
 - **3.1 Missing value handling** ✅ — pipeline de limpeza em 5 passos, na ordem: **tipos** (texto injetado em numéricas) → **duplicatas** → **outliers** (fora do domínio documentado viram missing) → **typos** (lookup + validação contra os valores canônicos) → **imputação** (MAR por estágio primeiro, depois MCAR com mediana/moda). Imprime relatório antes×depois e salva `s1_clean.csv`. No S0 fixo: 159.128 → 158.432 linhas; 3.458 células vazias → 0.
-- **3.2 Encoding** (em desenvolvimento) — transforma as 14 categóricas em números: **one-hot** para as sem ordem (`country`, `industry`, …), **ordinal** para as com ordem (`ai_adoption_stage`: none < pilot < partial < full), **binário** para sim/não. Salva `s2_encoded.csv`. Importa porque Linear Regression e Naive Bayes só aceitam números — e encoding errado piora a métrica.
+- **3.2 Encoding** ✅ — transforma as 13 categóricas em números, por tipo de categoria: **ordinal** para as com ordem (`ai_adoption_stage`: none→0 < pilot→1 < partial→2 < full→3; `company_size`, `company_age_group`, `data_privacy_level`, `quarter`), **binário** para sim/não (`ai_ethics_committee`) e **one-hot** com `drop_first` para as sem ordem (`country`, `region`, `industry`, `ai_primary_tool`, `ai_use_case`, `survey_source`, `data_collection_method`). Resultado: 43 → **96 colunas** 100% numéricas (só `company_id` fica como identificador) e salva `s2_encoded.csv`. Importa porque Linear Regression e Naive Bayes só aceitam números — e encoding errado piora a métrica. (`drop_first` evita colinearidade perfeita com o intercepto da regressão.)
 
 ### 4. Feature Engineering & Selection
 

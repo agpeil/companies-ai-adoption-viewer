@@ -107,7 +107,7 @@ def submenu_preprocessing(state: AppState) -> None:
             """
  ------------  DATA PREPROCESSING  ------------
   3.1 Missing value handling   (limpeza completa + salvar CSV limpo)
-  3.2 Encoding                 (one-hot / ordinal)   [em breve]
+  3.2 Encoding                 (one-hot / ordinal / binário + salvar CSV codificado)
   q. Voltar
  -------------------------------------------
 """
@@ -122,7 +122,11 @@ def submenu_preprocessing(state: AppState) -> None:
             state.clean, report = preprocessing.clean_pipeline(state.raw, save=True)
             print(report)
         elif choice == "3.2":
-            print("⚠️  Encoding em desenvolvimento (checkpoint seguinte).")
+            if not state.require_clean():
+                continue
+            print("\nExecutando o encoding (ordinal -> binário -> one-hot)...")
+            state.encoded, report = preprocessing.encode_categoricals(state.clean, save=True)
+            print(report)
         else:
             print("Opção inválida.")
 

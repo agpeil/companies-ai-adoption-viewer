@@ -216,7 +216,7 @@ companies-ai-adoption-viewer/
 - [x] Opção 1: Load Dataset + ficha de qualidade (antes/depois).
 - [x] Opção 2.1: estatísticas básicas.
 - [x] Opção 3.1: limpeza (duplicatas, missing MCAR/MAR, outliers, typos, tipos) + salvar `data/company_ai_adoption_s1_clean.csv`.
-- [ ] Opção 3.2: encoding (one-hot/ordinal/binário).
+- [x] Opção 3.2: encoding (one-hot/ordinal/binário) + salvar `data/company_ai_adoption_s2_encoded.csv` (13 categóricas → 5 ordinal + 1 binária + 60 one-hot; 43 → 96 colunas).
 - [ ] Opção 4: feature engineering (fórmulas documentadas) + seleção por correlação.
 - [ ] Opção 5: treinar Linear Regression (22 + engenheiradas) e Naive Bayes.
 - [ ] Opção 6: avaliar (R²/MAE/RMSE; confusão/macro-F1).

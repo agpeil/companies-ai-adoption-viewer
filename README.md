@@ -20,7 +20,7 @@ A documentação de contexto completa — o dataset, o setup e a descrição de 
 
 ### Requisitos
 
-- **Python 3.11+** (desenvolvido e testado em 3.11.2; o autor também roda em 3.15.2 no macOS).
+- **Python 3.15.2** (ambiente de desenvolvimento do autor, macOS; o projeto requer Python 3.11+ — as checagens no container usam 3.11.2).
 - Dependências (pinned em `requirements.txt`):
 
 | Lib | Versão | Uso |
@@ -34,6 +34,8 @@ A documentação de contexto completa — o dataset, o setup e a descrição de 
 ### Instalação e execução
 
 ```bash
+git clone https://github.com/andreguipeil/companies-ai-adoption-viewer.git
+cd companies-ai-adoption-viewer
 python -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
@@ -74,7 +76,7 @@ O arquivo **`company_ai_adoption.csv`** (em `original-dataset/`) contém **150.0
 
 > **Fonte:** [Global AI Adoption & Workforce Impact Dataset — Kaggle](https://www.kaggle.com/datasets/mohankrishnathalla/global-ai-adoption-and-workforce-impact-dataset/data) (Mohan Krishna Thalla · licença **CC0: Public Domain**).
 >
-> **Nota:** os dados são **sintéticos/compilados** (gerados a partir de fontes como WEF Survey, McKinsey Report etc.), sem problema para o trabalho, mas vale citar essa origem no relatório.
+> **Nota:** os dados são **sintéticos/compilados** (gerados a partir de fontes como WEF Survey, McKinsey Report etc.).
 
 ## 🧹 Dataset "raw" (com sujeira controlada)
 

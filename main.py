@@ -74,13 +74,14 @@ def submenu_exploration(state: AppState) -> None:
 
 
 def submenu_visualizations(state: AppState) -> None:
-    """2.2 Visualizations: índice dos gráficos (em desenvolvimento)."""
+    """2.2 Visualizations: índice dos gráficos (descritivos 1–12 disponíveis)."""
     while True:
         print("\n ------------  VISUALIZAÇÕES  ------------")
         print(" 0. ▶ Demo guiada (Enter avança)   [em breve]")
         print(" ----------------------------------------")
         for num, title in visualization.CHART_INDEX:
-            print(f" {num:>2}. {title}")
+            marker = "  [modelos]" if num in visualization.PENDING_CHARTS else ""
+            print(f" {num:>2}. {title}{marker}")
         print("  q. Voltar")
         print(" ----------------------------------------")
         choice = input("Escolha: ").strip().lower()
@@ -91,13 +92,27 @@ def submenu_visualizations(state: AppState) -> None:
             continue
         try:
             num = int(choice)
-            title = dict(visualization.CHART_INDEX).get(num)
-            if title:
-                print(f"\n📊 {title} — em desenvolvimento (checkpoint: gráficos).")
-            else:
-                print("Gráfico inexistente.")
         except ValueError:
             print("Opção inválida.")
+            continue
+        title = dict(visualization.CHART_INDEX).get(num)
+        if title is None:
+            print("Gráfico inexistente.")
+            continue
+        if num in visualization.PENDING_CHARTS:
+            print(f"\n📊 {title} — depende dos modelos treinados (opções 5–8).")
+            continue
+        if state.clean is None and state.raw is None:
+            state.require_raw()
+            continue
+        df = state.clean if state.clean is not None else state.raw
+        if state.clean is None:
+            print("⚠️  Usando o dado RAW (sujo) — rode a 3.1 para ver o dado limpo.")
+        print(f"\n📊 {title} — feche a janela do gráfico para continuar.")
+        try:
+            visualization.show_chart(num, df)
+        except Exception as exc:
+            print(f"⚠️  Não foi possível exibir a janela: {exc}")
 
 
 def submenu_preprocessing(state: AppState) -> None:

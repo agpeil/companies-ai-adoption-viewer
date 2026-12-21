@@ -83,7 +83,7 @@ python scripts/inject_dirty_data.py --seed fixed # S0 fixo — o citado no relat
 | # | Item | Subitens | Status |
 |---|---|---|---|
 | 1 | Load Dataset | — | ✅ implementado |
-| 2 | Data Exploration | 2.1 estatísticas · 2.2 gráficos | 2.1 ✅ · 2.2 em desenvolvimento |
+| 2 | Data Exploration | 2.1 estatísticas · 2.2 gráficos | 2.1 ✅ · 2.2 parcial (16/21) |
 | 3 | Data Preprocessing | 3.1 limpeza · 3.2 encoding | 3.1 ✅ · 3.2 ✅ |
 | 4 | Feature Engineering & Selection | — | lista congelada; seleção pendente |
 | 5 | Train Model | LR + NB | em desenvolvimento |
@@ -105,7 +105,7 @@ python scripts/inject_dirty_data.py --seed fixed # S0 fixo — o citado no relat
 **O que é:** a primeira olhada nos dados antes de transformar qualquer coisa — serve para entender o dataset e orientar as análises seguintes.
 
 - **2.1 Basic statistics** ✅ — `describe` das 28 variáveis numéricas + relatório de missing (top 10 por coluna).
-- **2.2 Visualizations** (em desenvolvimento) — submenu com **demo guiada** (avança com Enter, arco narrativo *mostro → pergunto → investigo → modelo → concluo*) e **índice de 16 gráficos**: distribuição da adoção, estágios, adoção por indústria/região/porte, tendência 2023–2026, resultados por estágio, impacto no emprego etc. (lista completa em `app/visualization.py`).
+- **2.2 Visualizations** (parcial) — submenu com **índice de 21 gráficos** (plano, seção 5). Os **16 descritivos** (atos A–C: ficha, histograma da adoção, estágios, **pizza das ferramentas de IA**, boxplot por indústria, região, porte, tendência 2023–2026, heatmap de correlação, resultados por estágio, treinamento × produtividade, impacto no emprego e os **4 da feature `investimento_absoluto`**: distribuição em log, por setor, por estágio e investimento × adoção) estão **implementados** em `app/visualization.py` e disponíveis no menu; os 5 do ato de modelagem (17–21) dependem dos modelos treinados e vêm com as opções 5–8. Os gráficos usam o dado limpo (3.1); sem limpeza, o menu avisa e usa o raw. A **demo guiada** (avança com Enter, arco narrativo *mostro → pergunto → investigo → modelo → concluo*) continua pendente.
 
 ### 3. Data Preprocessing
 

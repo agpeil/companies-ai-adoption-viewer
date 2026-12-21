@@ -134,19 +134,26 @@ testadas e descartadas por redundância (seção de Feature Selection).
 | **A. Abertura** | 1 | Ficha do dataset | cartão | "O que tenho em mãos?" |
 | **B. Panorama** | 2 | Distribuição da adoção | hist + KDE | "Como está o mercado?" (média ~36) |
 | | 3 | Estágios de adoção | barplot | "Quem já chegou?" (partial domina) |
-| | 4 | Adoção por indústria | boxplot | "Quais setores lideram?" (Technology 42,5) |
-| | 5 | Adoção por região | barplot | "Onde no mundo?" (Oceania/NA no topo) |
-| | 6 | Adoção por porte | barplot | "Que tipo de empresa?" (Enterprise 42,8) |
-| | 7 | Tendência 2023–2026 | linha | "Está crescendo?" (33,5 → 39,2) |
-| **C. Vale a pena?** | 8 | Correlação preditores × resultados | heatmap | "O que anda junto com o quê?" |
-| | 9 | Resultados por estágio | barplot múltiplo | "Adotar mais rende?" (cresc. 0,5% → 10,5%) |
-| | 10 | Treinamento × produtividade | scatter | "Capacitar paga?" |
-| | 11 | Impacto no emprego | barplot pareado | "Desloca ou cria vagas?" |
-| **D. Modelagem** | 12 | Regressão: predito × observado | scatter 45° | "Dá para prever a adoção?" (R² 0,83) |
-| | 13 | O que mais pesa (coeficientes) | barplot h | "Que fatores mais explicam?" |
-| | 14 | Confusão do Naive Bayes | heatmap 4×4 | "Onde a classificação erra?" |
-| | 15 | Desempenho por classe | barplot | "Erra em que classes?" (full/none) |
-| **E. Conclusão** | 16 | Síntese do estudo | resumo visual | "Vale a pena? Para quem?" |
+| | 4 | Ferramentas de IA usadas | pizza | "Qual ferramenta domina?" (ai_primary_tool) |
+| | 5 | Adoção por indústria | boxplot | "Quais setores lideram?" (Technology 42,5) |
+| | 6 | Adoção por região | barplot | "Onde no mundo?" (Oceania/NA no topo) |
+| | 7 | Adoção por porte | barplot | "Que tipo de empresa?" (Enterprise 42,8) |
+| | 8 | Tendência 2023–2026 | linha | "Está crescendo?" (33,5 → 39,2) |
+| **C. Vale a pena?** | 9 | Correlação preditores × resultados | heatmap | "O que anda junto com o quê?" |
+| | 10 | Resultados por estágio | barplot múltiplo | "Adotar mais rende?" (cresc. 0,5% → 10,5%) |
+| | 11 | Treinamento × produtividade | scatter | "Capacitar paga?" |
+| | 12 | Impacto no emprego | barplot pareado | "Desloca ou cria vagas?" |
+| | 13 | Investimento em IA: distribuição | hist (log) | "Quanto as empresas investem?" |
+| | 14 | Investimento por setor | boxplot (log) | "Quem investe mais?" |
+| | 15 | Investimento por estágio | barplot | "Quanto investe cada estágio?" |
+| | 16 | Investimento × adoção | scatter + tendência | "Investir mais anda com adotar mais?" |
+| **D. Modelagem** | 17 | Regressão: predito × observado | scatter 45° | "Dá para prever a adoção?" (R² 0,83) |
+| | 18 | O que mais pesa (coeficientes) | barplot h | "Que fatores mais explicam?" |
+| | 19 | Confusão do Naive Bayes | heatmap 4×4 | "Onde a classificação erra?" |
+| | 20 | Desempenho por classe | barplot | "Erra em que classes?" (full/none) |
+| **E. Conclusão** | 21 | Síntese do estudo | resumo visual | "Vale a pena? Para quem?" |
+
+> Atos A–C (1–16) são **descritivos** (implementados em `app/visualization.py`; os 13–16 usam a feature `investimento_absoluto`); atos D–E (17–21) dependem dos modelos treinados e vêm com as opções 5–8.
 
 ---
 
@@ -209,7 +216,7 @@ companies-ai-adoption-viewer/
 
 ### Análise preparatória (próximo)
 - [x] Testar as 6 features engenheiradas no modelo (quais sobem o R²) → **lista congelada: 22 + `investimento_absoluto`** (única com ΔR² > 0: +0,0008; detalhes na seção 3).
-- [ ] Confirmar os gráficos descritivos centrais (resultados por estágio, por setor) em script de protótipo.
+- [x] Confirmar os gráficos descritivos centrais em script de protótipo (`scripts/prototype_charts.py`): 12/12 gerados (PNGs em `output/prototype/`), insights batem com as referências da seção 5; pizza adicionada (#4 Ferramentas de IA).
 
 ### Implementação do app (main.py)
 - [x] Esqueleto do menu (9 opções + submenus + demo com Enter).

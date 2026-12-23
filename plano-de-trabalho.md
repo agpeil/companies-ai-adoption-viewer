@@ -216,7 +216,7 @@ companies-ai-adoption-viewer/
 
 ### Análise preparatória (próximo)
 - [x] Testar as 6 features engenheiradas no modelo (quais sobem o R²) → **lista congelada: 22 + `investimento_absoluto`** (única com ΔR² > 0: +0,0008; detalhes na seção 3).
-- [x] Confirmar os gráficos descritivos centrais em script de protótipo (`scripts/prototype_charts.py`): 12/12 gerados (PNGs em `output/prototype/`), insights batem com as referências da seção 5; pizza adicionada (#4 Ferramentas de IA).
+- [x] Confirmar os gráficos descritivos centrais em script de protótipo (`scripts/prototype_charts.py`): 16/16 gerados (PNGs em `output/prototype/`), insights batem com as referências da seção 5; pizza adicionada (#4 Ferramentas de IA) e os 4 gráficos da feature (#13–16).
 
 ### Implementação do app (main.py)
 - [x] Esqueleto do menu (9 opções + submenus + demo com Enter).
@@ -224,7 +224,7 @@ companies-ai-adoption-viewer/
 - [x] Opção 2.1: estatísticas básicas.
 - [x] Opção 3.1: limpeza (duplicatas, missing MCAR/MAR, outliers, typos, tipos) + salvar `data/company_ai_adoption_s1_clean.csv`.
 - [x] Opção 3.2: encoding (one-hot/ordinal/binário) + salvar `data/company_ai_adoption_s2_encoded.csv` (13 categóricas → 5 ordinal + 1 binária + 60 one-hot; 43 → 96 colunas).
-- [ ] Opção 4: feature engineering (fórmulas documentadas) + seleção por correlação.
+- [x] Opção 4: feature engineering (fórmula congelada `investimento_absoluto`) + seleção por correlação + salvar `data/company_ai_adoption_s3_features.csv` (ranking top-25 no relatório, com destaque pras armadilhas de leakage no topo).
 - [ ] Opção 5: treinar Linear Regression (22 + engenheiradas) e Naive Bayes.
 - [ ] Opção 6: avaliar (R²/MAE/RMSE; confusão/macro-F1).
 - [ ] Opção 7: simulação de perfil (empresa → taxa prevista, estágio, produtividade esperada).

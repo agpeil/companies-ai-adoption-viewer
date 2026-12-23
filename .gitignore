@@ -225,3 +225,6 @@ __marimo__/
 # Saidas geradas (nao versionar)
 data/
 output/
+
+# macOS
+.DS_Store

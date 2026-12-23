@@ -85,7 +85,7 @@ python scripts/inject_dirty_data.py --seed fixed # S0 fixo — o citado no relat
 | 1 | Load Dataset | — | ✅ implementado |
 | 2 | Data Exploration | 2.1 estatísticas · 2.2 gráficos | 2.1 ✅ · 2.2 parcial (16/21) |
 | 3 | Data Preprocessing | 3.1 limpeza · 3.2 encoding | 3.1 ✅ · 3.2 ✅ |
-| 4 | Feature Engineering & Selection | — | lista congelada; seleção pendente |
+| 4 | Feature Engineering & Selection | — | ✅ (ranking + S3) |
 | 5 | Train Model | LR + NB | em desenvolvimento |
 | 6 | Evaluate Model | métricas | em desenvolvimento |
 | 7 | Make Predictions | simulação de perfil | em desenvolvimento |
@@ -120,7 +120,7 @@ python scripts/inject_dirty_data.py --seed fixed # S0 fixo — o citado no relat
 
 **Lista congelada:** das 6 candidatas testadas (`scripts/prototype_features.py`, split temporal 2023–2025/2026), só **`investimento_absoluto` = `ai_budget_percentage` × `annual_revenue_usd_millions`** subiu o R² de teste (+0,0008: 0,8241 → 0,8248). As outras 5 (`intensidade_capacitacao`, `investimento_por_projeto`, `ferramentas_por_ano`, `saldo_empregos`, `adocao_media_setor_lag`) foram descartadas por redundância — entram no relatório como "testadas e descartadas".
 
-**Pendente:** seleção por correlação (`select_features`) e salvar `s3_features.csv`.
+**Implementado:** `feature_pipeline` em `app/features.py` — aplica a feature congelada, monta o **ranking de correlação** (top 25 por \|r\|, com `*` marcando a lista do modelo), mostra a posição de `investimento_absoluto` (19ª, r = +0,283) e salva `s3_features.csv` (96 → **97 colunas**). O relatório destaca a armadilha de leakage: `ai_adoption_stage` e os outcomes (`productivity_change_percent`, `revenue_growth_percent`) lideram o ranking, mas são consequências da adoção — por isso a lista congelada os exclui.
 
 ### 5. Train Model
 

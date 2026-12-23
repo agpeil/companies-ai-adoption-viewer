@@ -9,7 +9,7 @@ as opções em desenvolvimento exibem aviso amigável.
 from __future__ import annotations
 
 from app.state import AppState
-from app import data_loader, preprocessing, visualization
+from app import data_loader, features, preprocessing, visualization
 
 TITLE = "============  ADOÇÃO DE IA NAS EMPRESAS  ============"
 
@@ -148,7 +148,12 @@ def submenu_preprocessing(state: AppState) -> None:
 
 def option_features(state: AppState) -> None:
     """4. Feature Engineering & Selection."""
-    print("⚠️  Em desenvolvimento (checkpoint: testar as 6 features candidatas).")
+    if state.encoded is None:
+        print("⚠️  Primeiro rode o encoding (opção 3.2).")
+        return
+    print("\nExecutando feature engineering + seleção por correlação...")
+    state.features, report = features.feature_pipeline(state.encoded, save=True)
+    print(report)
 
 
 def option_train(state: AppState) -> None:

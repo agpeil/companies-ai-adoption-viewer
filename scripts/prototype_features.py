@@ -24,21 +24,10 @@ from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from app.data_loader import S1_CLEAN_PATH  # noqa: E402
+from app.features import BASE_PREDICTORS  # noqa: E402  (fonte única, em app/)
 
 TARGET = "ai_adoption_rate"
 TEST_YEAR = 2026
-
-# 22 numéricas do modelo principal (28 do projeto − alvo − 3 temporais − 2 outcomes).
-BASE_PREDICTORS = [
-    "annual_revenue_usd_millions", "ai_training_hours", "ai_budget_percentage",
-    "ai_maturity_score", "ai_failure_rate", "ai_investment_per_employee",
-    "remote_work_percentage", "employee_satisfaction_score",
-    "task_automation_rate", "time_saved_per_week", "cost_reduction_percent",
-    "customer_satisfaction", "num_employees", "years_using_ai",
-    "num_ai_tools_used", "ai_projects_active", "jobs_displaced", "jobs_created",
-    "reskilled_employees", "regulatory_compliance_score",
-    "ai_risk_management_score", "innovation_score",
-]
 
 
 def add_candidates(df: pd.DataFrame) -> pd.DataFrame:

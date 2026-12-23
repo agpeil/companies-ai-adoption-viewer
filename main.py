@@ -9,7 +9,7 @@ as opções em desenvolvimento exibem aviso amigável.
 from __future__ import annotations
 
 from app.state import AppState
-from app import data_loader, features, preprocessing, visualization
+from app import data_loader, features, models, preprocessing, visualization
 
 TITLE = "============  ADOÇÃO DE IA NAS EMPRESAS  ============"
 
@@ -158,7 +158,11 @@ def option_features(state: AppState) -> None:
 
 def option_train(state: AppState) -> None:
     """5. Train Model."""
-    print("⚠️  Em desenvolvimento (checkpoint: Linear Regression + Naive Bayes).")
+    if not state.require_features():
+        return
+    print("\nTreinando Linear Regression + Naive Bayes (split temporal 2023–2025/2026)...")
+    state.models, state.splits, report = models.train_all(state.features)
+    print(report)
 
 
 def option_evaluate(state: AppState) -> None:

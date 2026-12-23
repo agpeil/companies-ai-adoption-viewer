@@ -86,7 +86,7 @@ python scripts/inject_dirty_data.py --seed fixed # S0 fixo — o citado no relat
 | 2 | Data Exploration | 2.1 estatísticas · 2.2 gráficos | 2.1 ✅ · 2.2 parcial (16/21) |
 | 3 | Data Preprocessing | 3.1 limpeza · 3.2 encoding | 3.1 ✅ · 3.2 ✅ |
 | 4 | Feature Engineering & Selection | — | ✅ (ranking + S3) |
-| 5 | Train Model | LR + NB | em desenvolvimento |
+| 5 | Train Model | LR + NB | ✅ |
 | 6 | Evaluate Model | métricas | em desenvolvimento |
 | 7 | Make Predictions | simulação de perfil | em desenvolvimento |
 | 8 | Visualize Results | gráficos finais | em desenvolvimento |
@@ -125,6 +125,8 @@ python scripts/inject_dirty_data.py --seed fixed # S0 fixo — o citado no relat
 ### 5. Train Model
 
 **O que é:** treinar os dois modelos obrigatórios do enunciado.
+
+**Implementado:** `app/models.py` — `split_temporal` (treino 2023–2025, teste 2026), `train_regression` e `train_naive_bayes`, ambos com os **mesmos 23 preditores**. O relatório imprime: tamanhos do split, top-5 coeficientes (ex.: `num_ai_tools_used` +1,97, `ai_budget_percentage` +0,99 — as ferramentas e o orçamento são os maiores pesos) e os priors das classes do NB. As **conclusões de design estão escritas como comentários** no módulo (exigência da professora): estágio é faixa derivada da taxa → o classificador perfeito seria regressão + cortes; NB espera-se bom nas classes gordas e com erros vizinhos (pilot↔partial).
 
 - **Linear Regression** prevê `ai_adoption_rate` com as 22 numéricas + `investimento_absoluto`. Referência: **R² ≈ 0,825 · MAE 4,80 · RMSE 6,03** no split temporal (o baseline "chutar a média" erra ±14,5 p.p.).
 - **Naive Bayes** classifica `ai_adoption_stage` em 4 classes usando as numéricas + categóricas codificadas.

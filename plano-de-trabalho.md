@@ -225,7 +225,7 @@ companies-ai-adoption-viewer/
 - [x] Opção 3.1: limpeza (duplicatas, missing MCAR/MAR, outliers, typos, tipos) + salvar `data/company_ai_adoption_s1_clean.csv`.
 - [x] Opção 3.2: encoding (one-hot/ordinal/binário) + salvar `data/company_ai_adoption_s2_encoded.csv` (13 categóricas → 5 ordinal + 1 binária + 60 one-hot; 43 → 96 colunas).
 - [x] Opção 4: feature engineering (fórmula congelada `investimento_absoluto`) + seleção por correlação + salvar `data/company_ai_adoption_s3_features.csv` (ranking top-25 no relatório, com destaque pras armadilhas de leakage no topo).
-- [ ] Opção 5: treinar Linear Regression (22 + engenheiradas) e Naive Bayes.
+- [x] Opção 5: treinar Linear Regression (22 + `investimento_absoluto`) e Naive Bayes (GaussianNB, mesmos 23 preditores) com split temporal 2023–2025/2026 (118.852 treino / 39.580 teste) — relatório com top-5 coeficientes e priors das classes; modelos guardados no estado para as opções 6–8.
 - [ ] Opção 6: avaliar (R²/MAE/RMSE; confusão/macro-F1).
 - [ ] Opção 7: simulação de perfil (empresa → taxa prevista, estágio, produtividade esperada).
 - [ ] Opção 8: gráficos finais (predito×observado, coeficientes, síntese).

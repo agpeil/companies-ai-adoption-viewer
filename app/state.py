@@ -24,7 +24,8 @@ class AppState:
     y: pd.Series | None = None           # alvo (ai_adoption_rate)
 
     models: dict = field(default_factory=dict)  # {"lr": ..., "nb": ...}
-    metrics: dict = field(default_factory=dict) # resultados da avaliação
+    splits: dict = field(default_factory=dict)  # {"lr": (tr, te), "nb": (tr, te)}
+    metrics: dict = field(default_factory=dict) # resultados da avaliação (opção 6)
 
     # ---- helpers de guarda (mensagens amigáveis no menu) ----
     def require_raw(self) -> bool:
@@ -42,5 +43,11 @@ class AppState:
     def require_model(self, name: str = "lr") -> bool:
         if name not in self.models:
             print("⚠️  Primeiro treine o modelo (opção 5).")
+            return False
+        return True
+
+    def require_features(self) -> bool:
+        if self.features is None:
+            print("⚠️  Primeiro rode o feature engineering (opção 4).")
             return False
         return True

@@ -23,7 +23,11 @@ import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 
 from app import visualization as viz  # noqa: E402
-from app.data_loader import S1_CLEAN_PATH  # noqa: E402
+from app.data_loader import S1_CLEAN_PATH, load_raw  # noqa: E402
+from app.evaluation import evaluate_all  # noqa: E402
+from app.features import MODEL_FEATURES, feature_pipeline  # noqa: E402
+from app.models import train_all  # noqa: E402
+from app.preprocessing import clean_pipeline, encode_categoricals  # noqa: E402
 
 OUT = Path("output/prototype")
 
@@ -100,7 +104,22 @@ def main() -> None:
     r_log = np.log10(inv[pos]).corr(df.loc[pos, "ai_adoption_rate"])
     print(f"      insight: r(log investimento, adoção) = {r_log:.2f}\n")
 
-    print(f"Concluído: {len(viz.CHART_FUNCS)} gráficos salvos em {OUT}/")
+    # Atos D–E (17–21): dependem dos modelos — roda o pipeline completo.
+    print("Gerando gráficos de resultado (atos D–E, pipeline completo)...\n")
+    raw = load_raw()
+    clean, _ = clean_pipeline(raw)
+    encoded, _ = encode_categoricals(clean, save=False)
+    s3, _ = feature_pipeline(encoded, save=False)
+    models, splits, _ = train_all(s3)
+    _, metrics = evaluate_all(models, splits, s3)
+    for number in range(17, 22):
+        title = dict(viz.CHART_INDEX)[number]
+        print(f"  {number:>2}. {title}")
+        fig = viz.build_result_figure(number, metrics, models["lr"])
+        fig.savefig(OUT / f"chart_{number:02d}.png", dpi=viz.FIG_DPI)
+        plt.close(fig)
+
+    print(f"\nConcluído: {len(viz.CHART_FUNCS) + len(viz.RESULT_CHARTS)} gráficos em {OUT}/")
 
 
 if __name__ == "__main__":

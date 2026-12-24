@@ -226,9 +226,9 @@ companies-ai-adoption-viewer/
 - [x] Opção 3.2: encoding (one-hot/ordinal/binário) + salvar `data/company_ai_adoption_s2_encoded.csv` (13 categóricas → 5 ordinal + 1 binária + 60 one-hot; 43 → 96 colunas).
 - [x] Opção 4: feature engineering (fórmula congelada `investimento_absoluto`) + seleção por correlação + salvar `data/company_ai_adoption_s3_features.csv` (ranking top-25 no relatório, com destaque pras armadilhas de leakage no topo).
 - [x] Opção 5: treinar Linear Regression (22 + `investimento_absoluto`) e Naive Bayes (GaussianNB, mesmos 23 preditores) com split temporal 2023–2025/2026 (118.852 treino / 39.580 teste) — relatório com top-5 coeficientes e priors das classes; modelos guardados no estado para as opções 6–8.
-- [ ] Opção 6: avaliar (R²/MAE/RMSE; confusão/macro-F1).
-- [ ] Opção 7: simulação de perfil (empresa → taxa prevista, estágio, produtividade esperada).
-- [ ] Opção 8: gráficos finais (predito×observado, coeficientes, síntese).
+- [x] Opção 6: avaliar no teste 2026 — LR: R² 0,8248 · MAE 4,79 · RMSE 6,02 · erro típico reduzido 60% vs baseline ingênuo · 90% dos erros ≤ 9,9 p.p.; NB: acurácia 0,608 · macro-F1 0,466 · confusão só entre vizinhos (nenhuma célula none↔full) + experimento de alvos (5 faixas piora: 0,422; binário "avançado×básico" 0,749).
+- [x] Opção 7: simulação de perfil (`app/predictions.py`) — 6 campos-chave (resto = mediana do treino) → taxa prevista (LR) + estágio com probabilidades (NB) + produtividade (regressão complementar). Demo: perfil conservador → taxa 19,6, none (89%), +2,1%; agressivo → 62,5, partial (97,3%), +19,7%.
+- [x] Opção 8: gráficos finais 17–21 (predito×observado com R², coeficientes, confusão 4×4, desempenho por classe, síntese em cartões) — consomem as métricas da opção 6 via `build_result_figure`; submenu próprio na opção 8 e disponíveis no 2.2 (exigem avaliação).
 
 ### Entrega
 - [ ] Gráficos da demo (índice da seção 5) como funções com 1–2 frases de narrativa cada.

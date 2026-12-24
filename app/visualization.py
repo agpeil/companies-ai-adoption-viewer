@@ -17,10 +17,12 @@ sai com exatamente 1980×1024 px.
 from __future__ import annotations
 
 import matplotlib.pyplot as plt
+import numpy as np
 import pandas as pd
 import seaborn as sns
 
-from app.features import add_engineered_features
+from app.features import MODEL_FEATURES, add_engineered_features
+from app.models import STAGE_LABELS
 
 sns.set_theme(style="whitegrid")
 
@@ -72,9 +74,6 @@ CHART_INDEX = [
     (20, "Desempenho por classe"),
     (21, "Síntese do estudo"),
 ]
-
-# Gráficos do ato de modelagem: dependem de modelos treinados (opções 5–8).
-PENDING_CHARTS = {17, 18, 19, 20, 21}
 
 STAGE_ORDER = ["none", "pilot", "partial", "full"]
 
@@ -315,6 +314,106 @@ def chart_16_investimento_adocao(df: pd.DataFrame) -> plt.Figure:
 
 
 # ---------------------------------------------------------------------------
+# Ato D — Modelagem (17–20) e E — Conclusão (21)
+# Esses gráficos recebem as MÉTRICAS da opção 6 (e o modelo para o 18),
+# não o DataFrame — a análise já foi feita; aqui é só a narrativa visual.
+# ---------------------------------------------------------------------------
+def chart_17_predito_observado(metrics: dict) -> plt.Figure:
+    """17. Regressão: predito × observado (linha 45° = perfeição)."""
+    y_te = metrics["y_test"]
+    pred = metrics["y_pred"]
+    idx = np.random.default_rng(42).choice(len(y_te), size=min(8000, len(y_te)),
+                                          replace=False)
+    fig, ax = new_fig()
+    ax.scatter(y_te.iloc[idx], pred[idx], s=18, alpha=0.3)
+    ax.plot([0, 100], [0, 100], color="crimson", ls="--", lw=2,
+            label="predição perfeita (45°)")
+    ax.set_xlim(0, 100)
+    ax.set_ylim(0, 100)
+    ax.set_xlabel("ai_adoption_rate real")
+    ax.set_ylabel("ai_adoption_rate previsto")
+    ax.set_title(f"17. Regressão: predito × observado (R² = {metrics['r2']:.3f})")
+    ax.legend()
+    return fig
+
+
+def chart_18_coeficientes(coefs: pd.Series) -> plt.Figure:
+    """18. O que mais pesa na adoção — coeficientes da regressão (ordenados)."""
+    coefs = coefs.sort_values()
+    fig, ax = new_fig()
+    colors = ["crimson" if v < 0 else "steelblue" for v in coefs.values]
+    bars = ax.barh(coefs.index, coefs.values, color=colors)
+    ax.bar_label(bars, fmt="%+.2f", fontsize=11, padding=3)
+    ax.axvline(0, color="black", lw=0.8)
+    ax.set_title("18. O que mais pesa na adoção (coeficientes da regressão)")
+    ax.set_xlabel("coeficiente")
+    return fig
+
+
+def chart_19_confusao(metrics: dict) -> plt.Figure:
+    """19. Confusão do Naive Bayes — heatmap 4×4 (contagens)."""
+    cm = metrics["confusion"]
+    fig, ax = new_fig()
+    sns.heatmap(cm, annot=True, fmt="d", cmap="Blues", square=True, ax=ax,
+                xticklabels=STAGE_LABELS, yticklabels=STAGE_LABELS,
+                annot_kws={"size": 14})
+    ax.set_title("19. Confusão do Naive Bayes (linha = real, coluna = previsto)")
+    ax.set_xlabel("previsto")
+    ax.set_ylabel("real")
+    return fig
+
+
+def chart_20_desempenho_classe(metrics: dict) -> plt.Figure:
+    """20. Desempenho do NB por classe — precision/recall/F1."""
+    cm = metrics["confusion"]
+    rows = {}
+    for i, label in enumerate(STAGE_LABELS):
+        tp = cm[i, i]
+        fp = int(cm[:, i].sum()) - tp
+        fn = int(cm[i, :].sum()) - tp
+        precision = tp / (tp + fp) if tp + fp else 0.0
+        recall = tp / (tp + fn) if tp + fn else 0.0
+        f1 = (2 * precision * recall / (precision + recall)
+              if precision + recall else 0.0)
+        rows[label] = [precision, recall, f1]
+    table = pd.DataFrame(rows, index=["precision", "recall", "f1"]).T
+    fig, ax = new_fig()
+    table.plot(kind="bar", ax=ax, rot=0, width=0.7)
+    for container in ax.containers:
+        ax.bar_label(container, fmt="%.2f", fontsize=11, padding=3)
+    ax.set_ylim(0, 1)
+    ax.set_title("20. Desempenho do NB por classe (precision / recall / F1)")
+    ax.set_ylabel("valor")
+    ax.legend(fontsize=12)
+    return fig
+
+
+def chart_21_sintese(metrics: dict) -> plt.Figure:
+    """21. Síntese do estudo — cartões com os números que fecham a história."""
+    lr, nb, comp = metrics["lr"], metrics["nb"], metrics["compare"]
+    err_reduction = (1 - lr["mae"] / lr["naive_mae"]) * 100
+    neighbor_ok = int(metrics["nb"]["confusion"][0, 3]) + int(metrics["nb"]["confusion"][3, 0]) == 0
+    bin_row = comp[comp["alvo"].str.startswith("binário")].iloc[0]
+
+    cards = [
+        ("A regressão funciona", f"R² = {lr['r2']:.3f} e erro típico {err_reduction:.0f}% menor que chutar a média"),
+        ("A classificação é honesta", f"acurácia {nb['accuracy']:.2f} · macro-F1 {nb['macro_f1']:.2f} (classes raras pesam)"),
+        ("Os erros do NB são vizinhos" if neighbor_ok else "Erros do NB",
+         "zero confusões none↔full: quando erra, erra entre estágios próximos"),
+        ("Simplificar a pergunta ajuda", f"binário 'avançado × básico': macro-F1 {bin_row['macro-F1']:.3f}"),
+        ("Limitações", "dados sintéticos · estágio é faixa da taxa contínua · full = 1% do painel"),
+    ]
+    fig, ax = new_fig()
+    ax.axis("off")
+    y = 0.86
+    for title, text in cards:
+        ax.text(0.06, y, f"• {title} — {text}", fontsize=16, va="center")
+        y -= 0.17
+    ax.set_title("21. Síntese do estudo: vale a pena, para quem investe", fontsize=22)
+    return fig
+
+
+# ---------------------------------------------------------------------------
 # Registro + exibição
 # ---------------------------------------------------------------------------
 CHART_FUNCS = {
@@ -336,14 +435,49 @@ CHART_FUNCS = {
     16: chart_16_investimento_adocao,
 }
 
+# Gráficos dos atos D–E (17–21): recebem métricas/modelo, não DataFrame.
+RESULT_CHARTS = {
+    17: chart_17_predito_observado,
+    18: chart_18_coeficientes,
+    19: chart_19_confusao,
+    20: chart_20_desempenho_classe,
+    21: chart_21_sintese,
+}
+
+# De onde cada gráfico tira os dados (dentro do pacote de métricas da opção 6).
+RESULT_INPUTS = {
+    17: "lr",        # métricas da regressão
+    18: "coefs",     # coeficientes do modelo (não vem das métricas)
+    19: "nb",        # métricas da classificação
+    20: "nb",        # idem (matriz de confusão)
+    21: "bundle",    # o pacote completo (lr + nb + experimento)
+}
+
+
+def build_result_figure(number: int, metrics: dict, model=None) -> plt.Figure:
+    """Monta a Figure de um gráfico 17–21 a partir das métricas (opção 6).
+
+    Única exceção: o 18 (coeficientes) lê do modelo treinado, não das métricas.
+    """
+    key = RESULT_INPUTS[number]
+    if key == "coefs":
+        coefs = pd.Series(model.coef_, index=MODEL_FEATURES)
+        return RESULT_CHARTS[number](coefs)
+    if key == "bundle":
+        return RESULT_CHARTS[number](metrics)
+    return RESULT_CHARTS[number](metrics[key])
+
 
 def show_chart(number: int, df: pd.DataFrame) -> None:
-    """Exibe um gráfico pelo número (bloqueante, janela interativa)."""
+    """Exibe um gráfico descritivo (1–16), em janela interativa."""
     func = CHART_FUNCS.get(number)
     if func is None:
-        raise NotImplementedError(
-            "Gráfico do ato de modelagem (17–21): depende dos modelos "
-            "treinados — será implementado com as opções 5–8."
-        )
+        raise ValueError(f"Gráfico {number} não é descritivo (1–16).")
     func(df)
+    plt.show()
+
+
+def show_result_chart(number: int, metrics: dict, model=None) -> None:
+    """Exibe um gráfico de resultado (17–21) a partir das métricas da opção 6."""
+    build_result_figure(number, metrics, model)
     plt.show()

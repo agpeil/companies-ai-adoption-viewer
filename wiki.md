@@ -83,13 +83,13 @@ python scripts/inject_dirty_data.py --seed fixed # S0 fixo — o citado no relat
 | # | Item | Subitens | Status |
 |---|---|---|---|
 | 1 | Load Dataset | — | ✅ implementado |
-| 2 | Data Exploration | 2.1 estatísticas · 2.2 gráficos | 2.1 ✅ · 2.2 parcial (16/21) |
+| 2 | Data Exploration | 2.1 estatísticas · 2.2 gráficos | 2.1 ✅ · 2.2 ✅ (21/21) |
 | 3 | Data Preprocessing | 3.1 limpeza · 3.2 encoding | 3.1 ✅ · 3.2 ✅ |
 | 4 | Feature Engineering & Selection | — | ✅ (ranking + S3) |
 | 5 | Train Model | LR + NB | ✅ |
-| 6 | Evaluate Model | métricas | em desenvolvimento |
-| 7 | Make Predictions | simulação de perfil | em desenvolvimento |
-| 8 | Visualize Results | gráficos finais | em desenvolvimento |
+| 6 | Evaluate Model | métricas | ✅ |
+| 7 | Make Predictions | simulação de perfil | ✅ |
+| 8 | Visualize Results | gráficos finais | ✅ |
 | 9 | Exit | — | ✅ |
 
 ### 1. Load Dataset
@@ -105,7 +105,7 @@ python scripts/inject_dirty_data.py --seed fixed # S0 fixo — o citado no relat
 **O que é:** a primeira olhada nos dados antes de transformar qualquer coisa — serve para entender o dataset e orientar as análises seguintes.
 
 - **2.1 Basic statistics** ✅ — `describe` das 28 variáveis numéricas + relatório de missing (top 10 por coluna).
-- **2.2 Visualizations** (parcial) — submenu com **índice de 21 gráficos** (plano, seção 5). Os **16 descritivos** (atos A–C: ficha, histograma da adoção, estágios, **pizza das ferramentas de IA**, boxplot por indústria, região, porte, tendência 2023–2026, heatmap de correlação, resultados por estágio, treinamento × produtividade, impacto no emprego e os **4 da feature `investimento_absoluto`**: distribuição em log, por setor, por estágio e investimento × adoção) estão **implementados** em `app/visualization.py` e disponíveis no menu; os 5 do ato de modelagem (17–21) dependem dos modelos treinados e vêm com as opções 5–8. Os gráficos usam o dado limpo (3.1); sem limpeza, o menu avisa e usa o raw. A **demo guiada** (avança com Enter, arco narrativo *mostro → pergunto → investigo → modelo → concluo*) continua pendente.
+- **2.2 Visualizations** ✅ — submenu com **índice de 21 gráficos** (plano, seção 5): os **16 descritivos** (atos A–C: ficha, histograma da adoção, estágios, **pizza das ferramentas de IA**, boxplot por indústria, região, porte, tendência 2023–2026, heatmap de correlação, resultados por estágio, treinamento × produtividade, impacto no emprego e os **4 da feature `investimento_absoluto`**: distribuição em log, por setor, por estágio e investimento × adoção) e os **5 de resultado** (17–21: predito×observado, coeficientes, confusão, desempenho por classe, síntese — exigem a avaliação da opção 6). Os gráficos usam o dado limpo (3.1); sem limpeza, o menu avisa e usa o raw. A **demo guiada** (avança com Enter, arco narrativo *mostro → pergunto → investigo → modelo → concluo*) continua pendente.
 
 ### 3. Data Preprocessing
 
@@ -137,14 +137,20 @@ python scripts/inject_dirty_data.py --seed fixed # S0 fixo — o citado no relat
 
 **O que é:** medir, no ano de teste (2026), se os modelos prestam.
 
+**Implementado:** `app/evaluation.py` — métricas no ano de teste 2026. **LR: R² 0,8248 · MAE 4,79 · RMSE 6,02** (baseline ingênuo MAE 11,9 → erro reduzido 60%; 90% dos erros ≤ 9,9 p.p.). **NB: acurácia 0,608 · macro-F1 0,466** — a confusão se concentra **só entre vizinhos** (pilot↔partial: 8.254+1.594 células; **zero** confusão none↔full), confirmando que o estágio é faixa da taxa contínua. Inclui o **experimento de alvos** (mesma GaussianNB): 5 faixas iguais *piora* (macro-F1 0,422), quantis 0,582, **binário "avançado × básico" 0,749** — conclusão: o problema do NB é o alvo derivado + desbalanceado, não o algoritmo.
+
 - Regressão: **R², MAE e RMSE**, comparados com o baseline ingênuo.
 - Classificação: **matriz de confusão, acurácia e macro-F1** — a macro-F1 é obrigatória aqui por causa do desbalanceamento dos estágios.
 
 ### 7. Make Predictions
 
-**O que é:** usar os modelos fora do dataset — o usuário descreve uma empresa (setor, porte, orçamento de IA, horas de treinamento…) e o app devolve **três respostas**: taxa de adoção prevista (LR), estágio previsto (NB) e produtividade esperada (modelo complementar). É a peça narrativa do estudo: *"vale a pena? para quem?"*.
+**Implementado:** `app/predictions.py` — o usuário informa 6 campos-chave (orçamento, treinamento, ferramentas, anos de IA, receita, funcionários; o restante entra com a **mediana do treino**) e o app **encadeia os 3 modelos**: LR → taxa prevista; NB → estágio com probabilidades por classe; regressão complementar → produtividade esperada. Exemplo real: perfil conservador (orçamento 2%, 1 ferramenta) → taxa 19,6, estágio `none` (89% de confiança), +2,1% de produtividade; perfil agressivo (20%, 6 ferramentas) → 62,5, `partial` (97,3%), +19,7% — a peça narrativa do *"vale a pena? para quem?"*.
+
+**O que é:** usar os modelos fora do dataset — o usuário descreve uma empresa (setor, porte, orçamento de IA, horas de treinamento…) e o app devolve **três respostas**: taxa de adoção prevista (LR), estágio previsto (NB) e produtividade esperada (modelo complementar).
 
 ### 8. Visualize Results
+
+**Implementado:** submenu próprio com os 5 gráficos — **17** predito×observado (linha 45° = perfeição, R² no título), **18** coeficientes ordenados (o que mais pesa), **19** confusão 4×4 em heatmap, **20** precision/recall/F1 por classe, **21** síntese em cartões (fecha a história com os números do estudo). Eles consomem as métricas da opção 6 via `build_result_figure` (exceção: o 18 lê os coeficientes do modelo treinado). Também acessíveis pelo 2.2 (exigem avaliação antes).
 
 **O que é:** os gráficos finais da análise — **predito × observado** (onde o modelo acerta e erra), **coeficientes do modelo** (o que mais pesa na adoção) e a **síntese do estudo** (um painel que fecha a história). As figuras são salvas em `output/` para uso no relatório.
 

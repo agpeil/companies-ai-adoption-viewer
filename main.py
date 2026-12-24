@@ -9,7 +9,8 @@ as opções em desenvolvimento exibem aviso amigável.
 from __future__ import annotations
 
 from app.state import AppState
-from app import data_loader, features, models, preprocessing, visualization
+from app import (data_loader, evaluation, features, models, predictions,
+                 preprocessing, visualization)
 
 TITLE = "============  ADOÇÃO DE IA NAS EMPRESAS  ============"
 
@@ -74,21 +75,20 @@ def submenu_exploration(state: AppState) -> None:
 
 
 def submenu_visualizations(state: AppState) -> None:
-    """2.2 Visualizations: índice dos gráficos (descritivos 1–12 disponíveis)."""
+    """2.2 Visualizations: índice dos 21 gráficos."""
     while True:
         print("\n ------------  VISUALIZAÇÕES  ------------")
         print(" 0. ▶ Demo guiada (Enter avança)   [em breve]")
         print(" ----------------------------------------")
         for num, title in visualization.CHART_INDEX:
-            marker = "  [modelos]" if num in visualization.PENDING_CHARTS else ""
-            print(f" {num:>2}. {title}{marker}")
+            print(f" {num:>2}. {title}")
         print("  q. Voltar")
         print(" ----------------------------------------")
         choice = input("Escolha: ").strip().lower()
         if choice == "q":
             return
         if choice == "0":
-            print("⚠️  Demo guiada em desenvolvimento (checkpoint: gráficos).")
+            print("⚠️  Demo guiada em desenvolvimento (checkpoint: entrega).")
             continue
         try:
             num = int(choice)
@@ -99,8 +99,16 @@ def submenu_visualizations(state: AppState) -> None:
         if title is None:
             print("Gráfico inexistente.")
             continue
-        if num in visualization.PENDING_CHARTS:
-            print(f"\n📊 {title} — depende dos modelos treinados (opções 5–8).")
+        if num in visualization.RESULT_CHARTS:
+            if not state.metrics:
+                print("⚠️  Gráficos 17–21 precisam da avaliação (opção 6).")
+                continue
+            print(f"\n📊 {title} — feche a janela do gráfico para continuar.")
+            try:
+                visualization.show_result_chart(num, state.metrics,
+                                                state.models.get("lr"))
+            except Exception as exc:
+                print(f"⚠️  Não foi possível exibir a janela: {exc}")
             continue
         if state.clean is None and state.raw is None:
             state.require_raw()
@@ -167,17 +175,67 @@ def option_train(state: AppState) -> None:
 
 def option_evaluate(state: AppState) -> None:
     """6. Evaluate Model."""
-    print("⚠️  Em desenvolvimento (checkpoint: R²/MAE/RMSE + confusão/F1).")
+    if not state.require_model("lr") or not state.require_model("nb"):
+        return
+    print("\nAvaliando os modelos no ano de teste (2026)...")
+    report, state.metrics = evaluation.evaluate_all(
+        state.models, state.splits, state.features)
+    print(report)
 
 
 def option_predict(state: AppState) -> None:
-    """7. Make Predictions."""
-    print("⚠️  Em desenvolvimento (checkpoint: simulação de perfil).")
+    """7. Make Predictions — simular um perfil de empresa."""
+    if not state.require_model("lr") or not state.require_model("nb"):
+        return
+    train_df = state.splits["lr"][0]
+    defaults = {col: float(train_df[col].median())
+                for col, _ in predictions.PROFILE_FIELDS}
+
+    print("\nDescreva a empresa (Enter = usar a mediana do treino):")
+    profile: dict[str, float] = {}
+    for col, label in predictions.PROFILE_FIELDS:
+        raw = input(f"  {label} [{defaults[col]:,.1f}]: ").strip().replace(",", ".")
+        if raw == "":
+            continue  # mantém a mediana (padrão)
+        try:
+            profile[col] = float(raw)
+        except ValueError:
+            print(f"     ⚠️  valor inválido — usando o padrão {defaults[col]:,.1f}")
+
+    result = predictions.predict_profile(state.models, train_df, profile)
+    print(predictions.profile_report(result, profile, defaults))
 
 
 def option_visualize(state: AppState) -> None:
-    """8. Visualize Results."""
-    print("⚠️  Em desenvolvimento (checkpoint: gráficos finais + síntese).")
+    """8. Visualize Results — gráficos finais (17–21)."""
+    if not state.metrics:
+        print("⚠️  Primeiro avalie os modelos (opção 6).")
+        return
+    while True:
+        print("\n ------------  VISUALIZAR RESULTADOS  ------------")
+        for num, title in visualization.CHART_INDEX:
+            if num in visualization.RESULT_CHARTS:
+                print(f" {num:>2}. {title}")
+        print("  q. Voltar")
+        print(" ------------------------------------------------")
+        choice = input("Escolha: ").strip().lower()
+        if choice == "q":
+            return
+        try:
+            num = int(choice)
+        except ValueError:
+            print("Opção inválida.")
+            continue
+        if num not in visualization.RESULT_CHARTS:
+            print("Opção inválida — escolha entre 17 e 21.")
+            continue
+        title = dict(visualization.CHART_INDEX)[num]
+        print(f"\n📊 {title} — feche a janela do gráfico para continuar.")
+        try:
+            visualization.show_result_chart(num, state.metrics,
+                                            state.models.get("lr"))
+        except Exception as exc:
+            print(f"⚠️  Não foi possível exibir a janela: {exc}")
 
 
 # ---------------------------------------------------------------------------

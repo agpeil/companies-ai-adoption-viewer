@@ -74,11 +74,48 @@ def submenu_exploration(state: AppState) -> None:
             print("Opção inválida.")
 
 
+def run_guided_demo(state: AppState) -> None:
+    """0. Demo guiada: percorre os 21 gráficos em 5 atos (Enter avança)."""
+    have_metrics = bool(state.metrics)
+    df = state.clean if state.clean is not None else state.raw
+    if df is None:
+        state.require_raw()
+        return
+
+    print("\n================  DEMO GUIADA  ================")
+    print("A história em 5 atos: mostro → pergunto → investigo → modelo → concluo.")
+    print("[Enter] = ver o gráfico · [q] = sair")
+    for act, numbers in visualization.DEMO_ACTS:
+        print(f"\n--- {act} ---")
+        for num in numbers:
+            title = dict(visualization.CHART_INDEX)[num]
+            print(f"\n📊 {num:>2}. {title}")
+            print(f"   {visualization.NARRATIVE[num]}")
+            if num in visualization.RESULT_CHARTS and not have_metrics:
+                print("   (gráfico disponível após avaliar os modelos — opção 6)")
+                answer = input("\n   [Enter] continuar · [q] sair: ").strip().lower()
+                if answer == "q":
+                    return
+                continue
+            answer = input("\n   [Enter] ver gráfico · [q] sair: ").strip().lower()
+            if answer == "q":
+                return
+            try:
+                if num in visualization.RESULT_CHARTS:
+                    visualization.show_result_chart(
+                        num, state.metrics, state.models.get("lr"))
+                else:
+                    visualization.show_chart(num, df)
+            except Exception as exc:
+                print(f"   ⚠️  janela indisponível: {exc}")
+    print("\n✅ Fim da demo — a resposta do estudo: vale a pena, para quem investe.")
+
+
 def submenu_visualizations(state: AppState) -> None:
     """2.2 Visualizations: índice dos 21 gráficos."""
     while True:
         print("\n ------------  VISUALIZAÇÕES  ------------")
-        print(" 0. ▶ Demo guiada (Enter avança)   [em breve]")
+        print(" 0. ▶ Demo guiada (Enter avança)")
         print(" ----------------------------------------")
         for num, title in visualization.CHART_INDEX:
             print(f" {num:>2}. {title}")
@@ -88,7 +125,7 @@ def submenu_visualizations(state: AppState) -> None:
         if choice == "q":
             return
         if choice == "0":
-            print("⚠️  Demo guiada em desenvolvimento (checkpoint: entrega).")
+            run_guided_demo(state)
             continue
         try:
             num = int(choice)

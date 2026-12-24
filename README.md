@@ -52,7 +52,7 @@ python scripts/inject_dirty_data.py --seed fixed # S0 fixo — o citado no relat
 ### Notas técnicas
 
 - **pandas 3:** dtype textual é `str` (não `object`); o S0 tem colunas com tipos mistos — ler sempre com `pd.read_csv(..., low_memory=False)`.
-- Toda a lógica fica em `app/`; `main.py` é só o frontend do menu (o notebook final importará `app.*` — 1 lógica, 2 frontends).
+- Toda a lógica fica em `app/`; `main.py` é só o frontend do menu e o notebook `notebooks/analise.ipynb` é o frontend narrativo (importa `app.*` — 1 lógica, 2 frontends).
 - Valores como `"N/A"` e `"  "` são interpretados como `NaN` pelo pandas na leitura (comportamento padrão).
 
 ## 📊 Descrição do dataset

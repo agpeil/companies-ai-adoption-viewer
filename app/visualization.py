@@ -444,6 +444,60 @@ RESULT_CHARTS = {
     21: chart_21_sintese,
 }
 
+# ---------------------------------------------------------------------------
+# Demo guiada (opção 0 do menu 2.2): arco mostro -> pergunto -> investigo ->
+# modelo -> concluo. Cada gráfico tem 1–2 frases de narrativa (números reais
+# do S0 fixo) e o Enter avança.
+# ---------------------------------------------------------------------------
+NARRATIVE = {
+    1: "O painel tem 158.432 registros limpos de 10.000 empresas (2023–2026). "
+       "O S0 chegou com 9.128 linhas de sujeira controlada: duplicatas, buracos e typos.",
+    2: "A adoção média é de 36,4% — o mercado está na metade da jornada. "
+       "Há uma cauda de empresas avançadas e outra de retardatárias.",
+    3: "Só 3,6% nunca experimentaram IA e 1,1% chegaram ao full. "
+       "O grosso do mercado está no meio do caminho: pilot e partial.",
+    4: "ChatGPT é a ferramenta mais usada (30,7%), com Claude e Gemini atrás. "
+       "Ferramentas internas ainda são minoria.",
+    5: "Technology lidera com 42,2% de adoção média; Finanças e Saúde vêm atrás. "
+       "Agricultura fecha a fila.",
+    6: "Oceania e América do Norte estão no topo; África e América do Sul engatinham.",
+    7: "Enterprise adota mais (42,7%) — tem mais recursos. "
+       "Startups ficam para trás, apesar da fama de inovadoras.",
+    8: "A adoção subiu de 33,4% (2023) para 39,2% (2026): "
+       "crescimento constante de ~2 p.p. ao ano.",
+    9: "O que mais anda junto com a adoção é a maturidade de IA (r = 0,84), "
+       "seguida de orçamento e treinamento — adoção é investimento contínuo.",
+    10: "O retorno cresce com o estágio: crescimento de receita vai de 0,5% (none) "
+        "a 10,5% (full). Adotar mais, rende mais.",
+    11: "Treinamento e produtividade andam juntos (r = 0,63): "
+        "capacitar pessoas é o que converte adoção em ganho.",
+    12: "O saldo é positivo: +1,02 milhão de vagas criadas além das deslocadas. "
+        "A IA desloca, mas cria mais.",
+    13: "O investimento é concentrado: mediana de 1.389 contra máximo de 230.933. "
+        "Poucas empresas gastam muito; a maioria, pouco.",
+    14: "Technology investe mais em termos absolutos — coerente com sua liderança de adoção.",
+    15: "Full investe 24,6 vezes mais que none: investimento e estágio se reforçam.",
+    16: "Investir mais anda com adotar mais (r = 0,31 em log) — "
+        "por isso essa feature entrou no modelo.",
+    17: "O modelo explica 82,5% da variação da adoção; "
+        "os pontos se alinham à diagonal de 45°.",
+    18: "O que mais pesa: ferramentas em uso (+1,97 por ferramenta) "
+        "e orçamento de IA (+0,99 por ponto percentual).",
+    19: "O NB nunca confunde none com full: os erros ficam entre vizinhos (pilot↔partial).",
+    20: "As classes raras são o ponto fraco (full: F1 = 0,28): "
+        "pouco exemplo, pouco aprendizado.",
+    21: "Vale a pena — adoção paga em produtividade e receita, "
+        "principalmente para quem investe em treinamento e ferramentas.",
+}
+
+DEMO_ACTS = [
+    ("A. Abertura — mostro", [1]),
+    ("B. Panorama — pergunto", [2, 3, 4, 5, 6, 7, 8]),
+    ("C. Vale a pena? — investigo", [9, 10, 11, 12, 13, 14, 15, 16]),
+    ("D. Modelagem", [17, 18, 19, 20]),
+    ("E. Conclusão", [21]),
+]
+
 # De onde cada gráfico tira os dados (dentro do pacote de métricas da opção 6).
 RESULT_INPUTS = {
     17: "lr",        # métricas da regressão

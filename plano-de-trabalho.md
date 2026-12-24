@@ -231,7 +231,7 @@ companies-ai-adoption-viewer/
 - [x] Opção 8: gráficos finais 17–21 (predito×observado com R², coeficientes, confusão 4×4, desempenho por classe, síntese em cartões) — consomem as métricas da opção 6 via `build_result_figure`; submenu próprio na opção 8 e disponíveis no 2.2 (exigem avaliação).
 
 ### Entrega
-- [ ] Gráficos da demo (índice da seção 5) como funções com 1–2 frases de narrativa cada.
-- [ ] Notebook (.ipynb) em paralelo ao script — entrega exige os dois.
-- [ ] Relatório: história + métricas + limitações (sintético, causalidade, desbalanceamento).
-- [ ] Decidir saída: interativa (janela) + salvar PNGs em `output/`.
+- [x] Gráficos da demo (índice da seção 5) como funções com 1–2 frases de narrativa cada — `NARRATIVE` + `DEMO_ACTS` em `app/visualization.py`, demo guiada no submenu 2.2 (Enter avança, 5 atos).
+- [x] Notebook (.ipynb) em paralelo ao script — `notebooks/analise.ipynb` (66 células: pipeline S0→S3 + treino + avaliação + 21 gráficos embutidos + simulação + conclusões/limitações), gerado por `scripts/build_notebook.py` (narrativa puxada do `viz.NARRATIVE`) e executado sem erros.
+- [x] Relatório: **coberto pelo próprio notebook** (decisão do grupo) — interpretações em markdown após cada etapa, conclusões como comentários no código (exigência do enunciado), conclusão por ato dos gráficos e resumo final na seção 9 (métricas + limitações: sintético, causalidade, desbalanceamento).
+- [x] Decidir saída: interativa (janela no menu) + salvar PNGs em `output/` (protótipo) + notebook com figuras embutidas.

@@ -73,7 +73,7 @@ python scripts/inject_dirty_data.py --seed fixed # S0 fixo — o citado no relat
 ### Notas técnicas
 
 - **pandas 3:** dtype textual é `str` (não `object`); o S0 tem colunas com tipos mistos — ler sempre com `pd.read_csv(..., low_memory=False)`.
-- Toda a lógica fica em `app/`; `main.py` é só o frontend do menu (o notebook final importará `app.*` — 1 lógica, 2 frontends).
+- Toda a lógica fica em `app/`; `main.py` é só o frontend do menu e o notebook `notebooks/analise.ipynb` é o frontend narrativo (importa `app.*` — 1 lógica, 2 frontends).
 - Valores como `"N/A"` e `"  "` são interpretados como `NaN` pelo pandas na leitura (comportamento padrão).
 
 ## 3. O menu — o que cada item faz
@@ -105,7 +105,7 @@ python scripts/inject_dirty_data.py --seed fixed # S0 fixo — o citado no relat
 **O que é:** a primeira olhada nos dados antes de transformar qualquer coisa — serve para entender o dataset e orientar as análises seguintes.
 
 - **2.1 Basic statistics** ✅ — `describe` das 28 variáveis numéricas + relatório de missing (top 10 por coluna).
-- **2.2 Visualizations** ✅ — submenu com **índice de 21 gráficos** (plano, seção 5): os **16 descritivos** (atos A–C: ficha, histograma da adoção, estágios, **pizza das ferramentas de IA**, boxplot por indústria, região, porte, tendência 2023–2026, heatmap de correlação, resultados por estágio, treinamento × produtividade, impacto no emprego e os **4 da feature `investimento_absoluto`**: distribuição em log, por setor, por estágio e investimento × adoção) e os **5 de resultado** (17–21: predito×observado, coeficientes, confusão, desempenho por classe, síntese — exigem a avaliação da opção 6). Os gráficos usam o dado limpo (3.1); sem limpeza, o menu avisa e usa o raw. A **demo guiada** (avança com Enter, arco narrativo *mostro → pergunto → investigo → modelo → concluo*) continua pendente.
+- **2.2 Visualizations** ✅ — submenu com **índice de 21 gráficos** (plano, seção 5): os **16 descritivos** (atos A–C: ficha, histograma da adoção, estágios, **pizza das ferramentas de IA**, boxplot por indústria, região, porte, tendência 2023–2026, heatmap de correlação, resultados por estágio, treinamento × produtividade, impacto no emprego e os **4 da feature `investimento_absoluto`**: distribuição em log, por setor, por estágio e investimento × adoção) e os **5 de resultado** (17–21: predito×observado, coeficientes, confusão, desempenho por classe, síntese — exigem a avaliação da opção 6). Os gráficos usam o dado limpo (3.1); sem limpeza, o menu avisa e usa o raw. A **demo guiada** (opção 0 do 2.2) ✅ — percorre os 21 gráficos em **5 atos** (Abertura → Panorama → Vale a pena? → Modelagem → Conclusão), com 1–2 frases de narrativa por gráfico (números reais do S0 fixo) e Enter avança; se a avaliação (opção 6) não foi feita, os atos D–E são pulados com aviso.
 
 ### 3. Data Preprocessing
 
